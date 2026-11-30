@@ -114,9 +114,7 @@ def irasa_raw(
     )
 
     return IrasaRaw(
-        periodic=PeriodicSpectrumArray(
-            irasa_spectrum.periodic, info, freqs=irasa_spectrum.freqs, aperiodic_spectrum=irasa_spectrum.aperiodic
-        ),
+        periodic=PeriodicSpectrumArray(irasa_spectrum.periodic, info, freqs=irasa_spectrum.freqs),
         aperiodic=AperiodicSpectrumArray(irasa_spectrum.aperiodic, info, freqs=irasa_spectrum.freqs),
     )
 
