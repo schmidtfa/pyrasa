@@ -391,48 +391,28 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="pyrasa.utils.fit_funcs.AbstractFitFun">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pyrasa.utils.fit_funcs.</span></span><span class="sig-name descname"><span class="pre">AbstractFitFun</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">freq</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">aperiodic_spectrum</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale_factor</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">float</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyrasa/utils/fit_funcs.html#AbstractFitFun"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyrasa.utils.fit_funcs.AbstractFitFun" title="Link to this definition">#</a></dt>
-<dd><p>Abstract base class for fitting functions used to model aperiodic spectra.</p>
-<p>This class provides a framework for defining and fitting models to aperiodic spectra.
-It handles common functionality required for fitting a model, such as scaling and goodness-of-fit
-computation. Subclasses should implement the <a class="reference internal" href="#pyrasa.utils.fit_funcs.AbstractFitFun.func" title="pyrasa.utils.fit_funcs.AbstractFitFun.func"><code class="xref py py-obj docutils literal notranslate"><span class="pre">func</span></code></a> method to define the specific fitting function
-used for curve fitting.</p>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="pyrasa.utils.fit_funcs.AbstractFitFun.freq">
-<span class="sig-name descname"><span class="pre">freq</span></span><a class="headerlink" href="#pyrasa.utils.fit_funcs.AbstractFitFun.freq" title="Link to this definition">#</a></dt>
-<dd><p>The frequency values associated with the aperiodic spectrum data.</p>
+<dd><p>Abstract base class for fitting parametric models to aperiodic spectra.</p>
+<p>Provides a framework for fitting aperiodic spectral models using
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">scipy.optimize.curve_fit</span></code>, including optional logarithmic
+transformations, parameter scaling, and goodness-of-fit evaluation.</p>
+<p>Subclasses must implement <code class="xref py py-obj docutils literal notranslate"><span class="pre">func</span></code> to define the mathematical model.
+Additional methods can be overridden to customize fitting parameters,
+include derived model parameters, or handle power scaling.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>np.ndarray</p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>freq</strong> (<em>np.ndarray</em><em>, </em><em>shape</em><em> (</em><em>n_freqs</em><em>,</em><em>)</em>) – Frequency values corresponding to the aperiodic spectrum, in Hz.</p></li>
+<li><p><strong>aperiodic_spectrum</strong> (<em>np.ndarray</em><em>, </em><em>shape</em><em> (</em><em>n_freqs</em><em>,</em><em>)</em>) – Aperiodic power spectral values to fit.</p></li>
+<li><p><strong>scale_factor</strong> (<em>int</em><em> | </em><em>float</em>) – Factor by which the original power values were multiplied before
+fitting. Used to restore model predictions and, where implemented,
+fitted parameters to the original power scale.</p></li>
+</ul>
 </dd>
 </dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="pyrasa.utils.fit_funcs.AbstractFitFun.aperiodic_spectrum">
-<span class="sig-name descname"><span class="pre">aperiodic_spectrum</span></span><a class="headerlink" href="#pyrasa.utils.fit_funcs.AbstractFitFun.aperiodic_spectrum" title="Link to this definition">#</a></dt>
-<dd><p>The aperiodic spectrum data to which the model will be fit.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>np.ndarray</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="pyrasa.utils.fit_funcs.AbstractFitFun.scale_factor">
-<span class="sig-name descname"><span class="pre">scale_factor</span></span><a class="headerlink" href="#pyrasa.utils.fit_funcs.AbstractFitFun.scale_factor" title="Link to this definition">#</a></dt>
-<dd><p>A scaling factor used to adjust the fit results.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>int | float</p>
-</dd>
-</dl>
-</dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="pyrasa.utils.fit_funcs.AbstractFitFun.label">
 <span class="sig-name descname"><span class="pre">label</span></span><a class="headerlink" href="#pyrasa.utils.fit_funcs.AbstractFitFun.label" title="Link to this definition">#</a></dt>
-<dd><p>A label to identify the type of fit or model used. Default is ‘custom’.</p>
+<dd><p>Label identifying the fitting model. Default is ‘custom’.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>ClassVar[str]</p>
@@ -443,7 +423,8 @@ used for curve fitting.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="pyrasa.utils.fit_funcs.AbstractFitFun.log10_aperiodic">
 <span class="sig-name descname"><span class="pre">log10_aperiodic</span></span><a class="headerlink" href="#pyrasa.utils.fit_funcs.AbstractFitFun.log10_aperiodic" title="Link to this definition">#</a></dt>
-<dd><p>If True, the aperiodic spectrum values will be transformed using log10. Default is False.</p>
+<dd><p>Whether to log10-transform the aperiodic power values before
+fitting. Default is False.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>ClassVar[bool]</p>
@@ -454,7 +435,8 @@ used for curve fitting.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="pyrasa.utils.fit_funcs.AbstractFitFun.log10_freq">
 <span class="sig-name descname"><span class="pre">log10_freq</span></span><a class="headerlink" href="#pyrasa.utils.fit_funcs.AbstractFitFun.log10_freq" title="Link to this definition">#</a></dt>
-<dd><p>If True, the frequency values will be transformed using log10. Default is False.</p>
+<dd><p>Whether to log10-transform the frequency values before fitting.
+Default is False.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>ClassVar[bool]</p>
@@ -462,52 +444,18 @@ used for curve fitting.</p>
 </dl>
 </dd></dl>
 
-<dl class="py method">
-<dt class="sig sig-object py" id="pyrasa.utils.fit_funcs.AbstractFitFun.__attrs_post_init__">
-<span class="sig-name descname"><span class="pre">__attrs_post_init__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pyrasa/utils/fit_funcs.html#AbstractFitFun.__attrs_post_init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyrasa.utils.fit_funcs.AbstractFitFun.__attrs_post_init__" title="Link to this definition">#</a></dt>
-<dd><p>Post-initialization method to apply log10 transformations if specified.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="pyrasa.utils.fit_funcs.AbstractFitFun.func">
-<span class="sig-name descname"><span class="pre">func</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x:</span> <span class="pre">np.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">\*args:</span> <span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">np.ndarray</span></span></span><a class="reference internal" href="../_modules/pyrasa/utils/fit_funcs.html#AbstractFitFun.func"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyrasa.utils.fit_funcs.AbstractFitFun.func" title="Link to this definition">#</a></dt>
-<dd><p>Abstract method to define the model function. Must be implemented by subclasses
-and should be applicable to scipy.optimize.curve_fit.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="pyrasa.utils.fit_funcs.AbstractFitFun.curve_kwargs">
-<span class="sig-name descname"><span class="pre">curve_kwargs</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pyrasa.utils.fit_funcs.AbstractFitFun.curve_kwargs" title="Link to this definition">#</a></dt>
-<dd><p>Returns keyword arguments for the curve fitting process.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="pyrasa.utils.fit_funcs.AbstractFitFun.add_infos_to_df">
-<span class="sig-name descname"><span class="pre">add_infos_to_df</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">df_params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pd.DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pd.DataFrame</span></span></span><a class="reference internal" href="../_modules/pyrasa/utils/fit_funcs.html#AbstractFitFun.add_infos_to_df"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyrasa.utils.fit_funcs.AbstractFitFun.add_infos_to_df" title="Link to this definition">#</a></dt>
-<dd><p>Method to add additional information to the parameters DataFrame. Can be overridden by subclasses.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="pyrasa.utils.fit_funcs.AbstractFitFun.handle_scaling">
-<span class="sig-name descname"><span class="pre">handle_scaling</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">df_params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pd.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale_factor</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pd.DataFrame</span></span></span><a class="reference internal" href="../_modules/pyrasa/utils/fit_funcs.html#AbstractFitFun.handle_scaling"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyrasa.utils.fit_funcs.AbstractFitFun.handle_scaling" title="Link to this definition">#</a></dt>
-<dd><p>Adjusts the parameters DataFrame based on the scaling factor. Can be overridden by subclasses.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="pyrasa.utils.fit_funcs.AbstractFitFun.fit_func">
-<span class="sig-name descname"><span class="pre">fit_func</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">pd.DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pd.DataFrame</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/pyrasa/utils/fit_funcs.html#AbstractFitFun.fit_func"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyrasa.utils.fit_funcs.AbstractFitFun.fit_func" title="Link to this definition">#</a></dt>
-<dd><p>Fits the model to the data and returns DataFrames containing the model parameters and goodness-of-fit metrics.</p>
-</dd></dl>
-
 <p class="rubric">Notes</p>
-<ul class="simple">
-<li><p>Subclasses must implement the <a class="reference internal" href="#pyrasa.utils.fit_funcs.AbstractFitFun.func" title="pyrasa.utils.fit_funcs.AbstractFitFun.func"><code class="xref py py-obj docutils literal notranslate"><span class="pre">func</span></code></a> method to define the model’s functional form.</p></li>
-<li><p>The <a class="reference internal" href="#pyrasa.utils.fit_funcs.AbstractFitFun.curve_kwargs" title="pyrasa.utils.fit_funcs.AbstractFitFun.curve_kwargs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">curve_kwargs</span></code></a> method can be overridden to customize curve fitting options.</p></li>
-<li><p>The <a class="reference internal" href="#pyrasa.utils.fit_funcs.AbstractFitFun.add_infos_to_df" title="pyrasa.utils.fit_funcs.AbstractFitFun.add_infos_to_df"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_infos_to_df</span></code></a> and <a class="reference internal" href="#pyrasa.utils.fit_funcs.AbstractFitFun.handle_scaling" title="pyrasa.utils.fit_funcs.AbstractFitFun.handle_scaling"><code class="xref py py-obj docutils literal notranslate"><span class="pre">handle_scaling</span></code></a> methods are intended to be overridden if additional
-functionality or specific scaling behavior is required.</p></li>
-</ul>
-<p class="rubric">References</p>
-<p>For details on goodness-of-fit metrics and their calculations, see the documentation for <code class="xref py py-obj docutils literal notranslate"><span class="pre">_get_gof</span></code>.</p>
+<p>Subclasses must implement <code class="xref py py-obj docutils literal notranslate"><span class="pre">func</span></code> to define the model evaluated by
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">scipy.optimize.curve_fit</span></code>.</p>
+<p>The <code class="xref py py-obj docutils literal notranslate"><span class="pre">curve_kwargs</span></code> property can be overridden to configure the
+optimization procedure. The <code class="xref py py-obj docutils literal notranslate"><span class="pre">add_infos_to_df</span></code> method can be overridden
+to include derived model parameters in the results.</p>
+<p>When <code class="xref py py-obj docutils literal notranslate"><span class="pre">scale_factor</span></code> differs from 1, subclasses must implement
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">handle_scaling</span></code> to adjust the fitted parameters. Otherwise, a
+<em class="xref py py-obj">NotImplementedError</em> is raised.</p>
+<p>Goodness-of-fit metrics are calculated using the spectral values
+in the representation used for fitting, which may be logarithmically
+transformed.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Attributes<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
@@ -519,18 +467,23 @@ functionality or specific scaling behavior is required.</p></li>
 </dd>
 </dl>
 <p class="rubric">Methods</p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pyrasa.utils.fit_funcs.AbstractFitFun.fit_func" title="pyrasa.utils.fit_funcs.AbstractFitFun.fit_func"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit_func</span></code></a>()</p></td>
+<td><p>Fit the model and return parameters, goodness-of-fit metrics, and predictions.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 <div class="pst-scrollable-table-container"><table class="table">
 <tbody>
 <tr class="row-odd"><td><p><strong>add_infos_to_df</strong></p></td>
 <td></td>
 </tr>
-<tr class="row-even"><td><p><strong>fit_func</strong></p></td>
+<tr class="row-even"><td><p><strong>func</strong></p></td>
 <td></td>
 </tr>
-<tr class="row-odd"><td><p><strong>func</strong></p></td>
-<td></td>
-</tr>
-<tr class="row-even"><td><p><strong>handle_scaling</strong></p></td>
+<tr class="row-odd"><td><p><strong>handle_scaling</strong></p></td>
 <td></td>
 </tr>
 </tbody>
@@ -540,6 +493,37 @@ functionality or specific scaling behavior is required.</p></li>
 <dt class="sig sig-object py" id="pyrasa.utils.fit_funcs.AbstractFitFun.__hash__">
 <span class="sig-name descname"><span class="pre">__hash__</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#pyrasa.utils.fit_funcs.AbstractFitFun.__hash__" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pyrasa.utils.fit_funcs.AbstractFitFun.fit_func">
+<span class="sig-name descname"><span class="pre">fit_func</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">DataFrame</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/pyrasa/utils/fit_funcs.html#AbstractFitFun.fit_func"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyrasa.utils.fit_funcs.AbstractFitFun.fit_func" title="Link to this definition">#</a></dt>
+<dd><p>Fit the model and return parameters, goodness-of-fit metrics, and predictions.</p>
+<p>Fit the model defined by <code class="xref py py-obj docutils literal notranslate"><span class="pre">func</span></code> using <code class="xref py py-obj docutils literal notranslate"><span class="pre">scipy.optimize.curve_fit</span></code>.
+The parameter names are obtained from the signature of <code class="xref py py-obj docutils literal notranslate"><span class="pre">func</span></code>.</p>
+<p>Model predictions are transformed back to the original power and
+frequency scales before being returned.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><ul class="simple">
+<li><p><strong>df_params</strong> (<em>pd.DataFrame</em>) – Fitted model parameters, including the <em class="xref py py-obj">fit_type</em> column and
+any additional parameters provided by <code class="xref py py-obj docutils literal notranslate"><span class="pre">add_infos_to_df</span></code>.</p></li>
+<li><p><strong>df_gof</strong> (<em>pd.DataFrame</em>) – Goodness-of-fit metrics, including mean squared error (<em class="xref py py-obj">mse</em>),
+R-squared (<em class="xref py py-obj">R2</em>), adjusted R-squared (<em class="xref py py-obj">R2_adj.</em>), AIC, BIC,
+their logarithmically sample-size-weighted variants
+(<em class="xref py py-obj">lnwAIC</em>, <em class="xref py py-obj">lnwBIC</em>), and <em class="xref py py-obj">fit_type</em>.</p></li>
+<li><p><strong>df_pred</strong> (<em>pd.DataFrame</em>) – Model predictions containing the columns <em class="xref py py-obj">Frequency (Hz)</em>,
+<em class="xref py py-obj">aperiodic_model</em>, and <em class="xref py py-obj">fit_type</em>.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Goodness-of-fit metrics are computed before transforming model
+predictions back to the original power scale. Consequently, their
+values depend on the representation used for fitting.</p>
+<p>The returned model predictions are adjusted for the specified
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">scale_factor</span></code>.</p>
+</dd></dl>
 
 </dd></dl>
 
@@ -593,19 +577,11 @@ functionality or specific scaling behavior is required.</p></li>
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pyrasa.utils.fit_funcs.AbstractFitFun"><code class="docutils literal notranslate"><span class="pre">AbstractFitFun</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pyrasa.utils.fit_funcs.AbstractFitFun.freq"><code class="docutils literal notranslate"><span class="pre">AbstractFitFun.freq</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pyrasa.utils.fit_funcs.AbstractFitFun.aperiodic_spectrum"><code class="docutils literal notranslate"><span class="pre">AbstractFitFun.aperiodic_spectrum</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pyrasa.utils.fit_funcs.AbstractFitFun.scale_factor"><code class="docutils literal notranslate"><span class="pre">AbstractFitFun.scale_factor</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pyrasa.utils.fit_funcs.AbstractFitFun.label"><code class="docutils literal notranslate"><span class="pre">AbstractFitFun.label</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pyrasa.utils.fit_funcs.AbstractFitFun.log10_aperiodic"><code class="docutils literal notranslate"><span class="pre">AbstractFitFun.log10_aperiodic</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pyrasa.utils.fit_funcs.AbstractFitFun.log10_freq"><code class="docutils literal notranslate"><span class="pre">AbstractFitFun.log10_freq</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pyrasa.utils.fit_funcs.AbstractFitFun.__attrs_post_init__"><code class="docutils literal notranslate"><span class="pre">AbstractFitFun.__attrs_post_init__()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pyrasa.utils.fit_funcs.AbstractFitFun.func"><code class="docutils literal notranslate"><span class="pre">AbstractFitFun.func()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pyrasa.utils.fit_funcs.AbstractFitFun.curve_kwargs"><code class="docutils literal notranslate"><span class="pre">AbstractFitFun.curve_kwargs()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pyrasa.utils.fit_funcs.AbstractFitFun.add_infos_to_df"><code class="docutils literal notranslate"><span class="pre">AbstractFitFun.add_infos_to_df()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pyrasa.utils.fit_funcs.AbstractFitFun.handle_scaling"><code class="docutils literal notranslate"><span class="pre">AbstractFitFun.handle_scaling()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pyrasa.utils.fit_funcs.AbstractFitFun.fit_func"><code class="docutils literal notranslate"><span class="pre">AbstractFitFun.fit_func()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pyrasa.utils.fit_funcs.AbstractFitFun.__hash__"><code class="docutils literal notranslate"><span class="pre">AbstractFitFun.__hash__</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pyrasa.utils.fit_funcs.AbstractFitFun.fit_func"><code class="docutils literal notranslate"><span class="pre">AbstractFitFun.fit_func()</span></code></a></li>
 </ul>
 </li>
 </ul>

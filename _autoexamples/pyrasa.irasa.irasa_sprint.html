@@ -391,78 +391,66 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="pyrasa.irasa.irasa_sprint">
 <span class="sig-prename descclassname"><span class="pre">pyrasa.irasa.</span></span><span class="sig-name descname"><span class="pre">irasa_sprint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data:</span> <span class="pre">~numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs:</span> <span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ch_names:</span> <span class="pre">~numpy.ndarray</span> <span class="pre">|</span> <span class="pre">None</span> <span class="pre">=</span> <span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band:</span> <span class="pre">tuple[float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">float]</span> <span class="pre">=</span> <span class="pre">(1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">100.0)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">win_duration:</span> <span class="pre">float</span> <span class="pre">=</span> <span class="pre">0.4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overlap_fraction:</span> <span class="pre">float</span> <span class="pre">=</span> <span class="pre">0.9</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">win_func:</span> <span class="pre">~collections.abc.Callable</span> <span class="pre">=</span> <span class="pre">&lt;function</span> <span class="pre">hann&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">win_func_kwargs:</span> <span class="pre">dict</span> <span class="pre">|</span> <span class="pre">None</span> <span class="pre">=</span> <span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dpss_settings_time_bandwidth:</span> <span class="pre">float</span> <span class="pre">=</span> <span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dpss_settings_low_bias:</span> <span class="pre">bool</span> <span class="pre">=</span> <span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dpss_eigenvalue_weighting:</span> <span class="pre">bool</span> <span class="pre">=</span> <span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filter_settings:</span> <span class="pre">tuple[float</span> <span class="pre">|</span> <span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None]</span> <span class="pre">=</span> <span class="pre">(None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">None)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hset_info:</span> <span class="pre">tuple[float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">float]</span> <span class="pre">=</span> <span class="pre">(1.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">0.05)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hset_accuracy:</span> <span class="pre">int</span> <span class="pre">=</span> <span class="pre">4</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">IrasaTfSpectrum</span></span></span><a class="reference internal" href="../_modules/pyrasa/irasa.html#irasa_sprint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyrasa.irasa.irasa_sprint" title="Link to this definition">#</a></dt>
-<dd><p>Computes time-resolved aperiodic and periodic components of the power spectrum from a time series
-using the Irregular Resampling Auto-Spectral Analysis (IRASA) algorithm.</p>
-<p>This implementation extends the core IRASA method into the time-frequency domain, enabling the
-decomposition of power spectra into fractal (aperiodic) and oscillatory (periodic) components
-across time. This is particularly useful for studying non-stationary (neural) signals where spectral
-dynamics evolve rapidly (e.g., during cognitive tasks or state transitions).</p>
-<p>The IRASA algorithm operates by resampling the signal using non-integer factors (h and 1/h),
-which causes narrowband oscillatory (periodic) peaks to shift in frequency, while leaving the
-aperiodic structure largely unaffected. By averaging the resulting power spectra across resampling
-pairs and computing the median across those averages, IRASA suppresses periodic components and
-isolates the aperiodic spectrum. Subtracting the aperiodic spectrum from the original spectrum
-recovers the periodic spectrum.</p>
-<p>In this time-resolved variant, IRASA is applied to overlapping short-time windows.
-This allows the algorithm to produce a full time-frequency representation of both the aperiodic
-and periodic components, providing information in how they both change over time.</p>
+<dd><p>Compute time-resolved aperiodic and periodic spectra using IRASA.</p>
+<p>Apply Irregular Resampling Auto-Spectral Analysis (IRASA; Wen &amp; Liu, 2016)
+to decompose a time series into time-varying aperiodic (fractal) and
+periodic (oscillatory) spectral components.</p>
+<p>Unlike <a class="reference internal" href="pyrasa.irasa.irasa.html#pyrasa.irasa.irasa" title="pyrasa.irasa.irasa"><code class="xref py py-obj docutils literal notranslate"><span class="pre">irasa</span></code></a>, which estimates a power spectrum across a recording,
+this function uses short-time Fourier transforms (STFTs) to obtain
+time-frequency representations of the signal. IRASA is then applied
+to separate the aperiodic and periodic components at each time point.</p>
+<p>For each non-integer resampling factor (h), the geometric mean of
+the upsampled and downsampled spectrograms is calculated. The median
+across resampling factors estimates the aperiodic spectrogram, which
+is subtracted from the original spectrogram to obtain the periodic
+component.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>data</strong> (<em>np.ndarray</em>) – Time series data, where the shape is expected to be either (Samples,) or (Channels, Samples).</p></li>
-<li><p><strong>fs</strong> (<em>int</em>) – Sampling frequency of the data in Hz.</p></li>
-<li><p><strong>ch_names</strong> (<em>np.ndarray</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Channel names associated with the data, if available. Default is None.</p></li>
-<li><p><strong>band</strong> (<em>tuple</em><em>[</em><em>float</em><em>, </em><em>float</em><em>]</em><em>, </em><em>optional</em>) – The frequency range (lower and upper bounds in Hz) over which to compute the spectra. Default is (1.0, 100.0).</p></li>
-<li><p><strong>win_duration</strong> (<em>float</em><em>, </em><em>optional</em>) – Duration of the window in seconds used for the short-time Fourier transforms (STFTs). Default is 0.4 seconds.</p></li>
-<li><p><strong>overlap_fraction</strong> (<em>int</em><em>, </em><em>optional</em>) – The overlap between the STFT sliding windows as fraction. Default is .99 of the windows.</p></li>
-<li><p><strong>win_func</strong> (<em>Callable</em><em>, </em><em>optional</em>) – Window function to be used in computing the time frequency spectrum. Default is <code class="xref py py-obj docutils literal notranslate"><span class="pre">dsp.windows.hann</span></code>.</p></li>
-<li><p><strong>win_func_kwargs</strong> (<em>dict</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Additional keyword arguments for the window function. Default is None.</p></li>
-<li><p><strong>dpss_settings_time_bandwidth</strong> (<em>float</em><em>, </em><em>optional</em>) – Time-bandwidth product for the DPSS windows if used. Default is 2.0.</p></li>
-<li><p><strong>dpss_settings_low_bias</strong> (<em>bool</em><em>, </em><em>optional</em>) – Keep only tapers with eigenvalues &gt; 0.9. Default is True.</p></li>
-<li><p><strong>dpss_eigenvalue_weighting</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether or not to apply eigenvalue weighting in DPSS. If True, spectral estimates weighted by
-the concentration ratio of their respective tapers before combining. Default is True.</p></li>
-<li><p><strong>filter_settings</strong> (<em>tuple</em><em>[</em><em>float</em><em> | </em><em>None</em><em>, </em><em>float</em><em> | </em><em>None</em><em>]</em><em>, </em><em>optional</em>) – Cutoff frequencies for highpass and lowpass filtering to avoid artifacts in the evaluated frequency range.
-Default is (None, None).</p></li>
-<li><p><strong>hset_info</strong> (<em>tuple</em><em>[</em><em>float</em><em>, </em><em>float</em><em>, </em><em>float</em><em>]</em><em>, </em><em>optional</em>) – Tuple specifying the range of the resampling factors as (min, max, step). Default is (1.05, 2.0, 0.05).</p></li>
-<li><p><strong>hset_accuracy</strong> (<em>int</em><em>, </em><em>optional</em>) – Decimal precision for the resampling factors. Default is 4.</p></li>
+<li><p><strong>data</strong> (<em>np.ndarray</em><em>, </em><em>shape</em><em> (</em><em>n_samples</em><em>,</em><em>) or </em><em>(</em><em>n_channels</em><em>, </em><em>n_samples</em><em>)</em>) – Time-series data to decompose. One-dimensional input is treated
+as a single-channel signal.</p></li>
+<li><p><strong>fs</strong> (<em>int</em>) – Sampling frequency of the data, in Hz.</p></li>
+<li><p><strong>ch_names</strong> (<em>np.ndarray</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Channel names corresponding to the input data.</p></li>
+<li><p><strong>band</strong> (<em>tuple</em><em>[</em><em>float</em><em>, </em><em>float</em><em>]</em><em>, </em><em>default</em><em> (</em><em>1.0</em><em>, </em><em>100.0</em><em>)</em>) – Lower and upper frequency bounds of the returned spectrograms,
+in Hz. Frequencies at or below the Rayleigh frequency
+(1 / win_duration) are additionally excluded.</p></li>
+<li><p><strong>win_duration</strong> (<em>float</em><em>, </em><em>default 0.4</em>) – Duration of each STFT analysis window, in seconds.</p></li>
+<li><p><strong>overlap_fraction</strong> (<em>float</em><em>, </em><em>default 0.90</em>) – Fraction of overlap between consecutive STFT windows.
+The nominal hop size in samples is calculated as
+<em class="xref py py-obj">int((1 - overlap_fraction) * win_duration * fs)</em>.
+The overlap must allow a valid, positive hop size.</p></li>
+<li><p><strong>win_func</strong> (<em>Callable</em><em>, </em><em>default scipy.signal.windows.hann</em>) – Window function used for time-frequency estimation. DPSS
+windows can be selected for multitaper estimation.</p></li>
+<li><p><strong>win_func_kwargs</strong> (<em>dict</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Additional keyword arguments passed to the window function.</p></li>
+<li><p><strong>dpss_settings_time_bandwidth</strong> (<em>float</em><em>, </em><em>default 2.0</em>) – Time-bandwidth product used when DPSS windows are selected.</p></li>
+<li><p><strong>dpss_settings_low_bias</strong> (<em>bool</em><em>, </em><em>default True</em>) – Whether to retain only DPSS tapers with spectral concentration
+ratios greater than 0.9.</p></li>
+<li><p><strong>dpss_eigenvalue_weighting</strong> (<em>bool</em><em>, </em><em>default True</em>) – Whether to weight the spectral estimates of individual DPSS
+tapers by their spectral concentration ratios.</p></li>
+<li><p><strong>filter_settings</strong> (<em>tuple</em><em>[</em><em>float</em><em> | </em><em>None</em><em>, </em><em>float</em><em> | </em><em>None</em><em>]</em><em>, </em><em>default</em><em> (</em><em>None</em><em>, </em><em>None</em><em>)</em>) – High-pass and low-pass filter cutoff frequencies of the input
+data, in Hz. Used to verify that the frequency range required
+for IRASA is compatible with the signal’s passband. No filtering
+is performed by this function.</p></li>
+<li><p><strong>hset_info</strong> (<em>tuple</em><em>[</em><em>float</em><em>, </em><em>float</em><em>, </em><em>float</em><em>]</em><em>, </em><em>default</em><em> (</em><em>1.05</em><em>, </em><em>2.0</em><em>, </em><em>0.05</em><em>)</em>) – Minimum, maximum, and step size of the resampling factors.
+Factors are generated using <code class="xref py py-obj docutils literal notranslate"><span class="pre">np.arange</span></code>, excluding the upper
+bound and integer-valued factors.</p></li>
+<li><p><strong>hset_accuracy</strong> (<em>int</em><em>, </em><em>default 4</em>) – Number of decimal places used to round the resampling factors.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><dl class="simple">
-<dt>An object containing the following attributes:</dt><dd><ul class="simple">
-<li><dl class="simple">
-<dt>freqs: np.ndarray</dt><dd><p>Frequencies corresponding to the computed spectra.</p>
-</dd>
-</dl>
-</li>
-<li><dl class="simple">
-<dt>time: np.ndarray</dt><dd><p>Time bins in seconds associated with the (a-)periodic spectra.</p>
-</dd>
-</dl>
-</li>
-<li><dl class="simple">
-<dt>raw_spectrum: np.ndarray</dt><dd><p>The raw time-frequency power spectrum.</p>
-</dd>
-</dl>
-</li>
-<li><dl class="simple">
-<dt>aperiodic: np.ndarray</dt><dd><p>The aperiodic (fractal) component of the spectrum.</p>
-</dd>
-</dl>
-</li>
-<li><dl class="simple">
-<dt>periodic: np.ndarray</dt><dd><p>The periodic (oscillatory) component of the spectrum.</p>
-</dd>
-</dl>
-</li>
-<li><dl class="simple">
-<dt>ch_names: np.ndarray</dt><dd><p>Channel names if provided.</p>
-</dd>
-</dl>
-</li>
+<dd class="field-even"><p><p>Object containing the following attributes:</p>
+<ul class="simple">
+<li><p><em class="xref py py-obj">freqs</em>: Frequency values of the returned spectrograms, in Hz.</p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">time</span></code>: Time points corresponding to the STFT window centers,</p></li>
 </ul>
-</dd>
-</dl>
+<p>in seconds.
+- <em class="xref py py-obj">raw_spectrum</em>: Original time-frequency power spectrum, with
+shape (n_channels, n_freqs, n_times).
+- <em class="xref py py-obj">aperiodic</em>: IRASA-estimated aperiodic spectrogram, with
+shape (n_channels, n_freqs, n_times).
+- <em class="xref py py-obj">periodic</em>: Periodic spectrogram, with shape
+(n_channels, n_freqs, n_times).
+- <em class="xref py py-obj">ch_names</em>: Channel names, if provided.</p>
 </p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -473,9 +461,15 @@ Default is (None, None).</p></li>
 <p>This function performs a time-frequency decomposition of the input data, allowing for a time-resolved analysis
 of the periodic and aperiodic components of the signal. The STFT is computed for each time window, and IRASA
 is applied to separate the spectral components.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="pyrasa.irasa.irasa.html#pyrasa.irasa.irasa" title="pyrasa.irasa.irasa"><code class="xref py py-obj docutils literal notranslate"><span class="pre">irasa</span></code></a></p>
+</div>
 <p class="rubric">References</p>
-<p>Wen, H., &amp; Liu, Z. (2016). Separating Fractal and Oscillatory Components in the Power Spectrum of
-Neurophysiological Signal. Brain Topography, 29(1), 13–26. <a class="reference external" href="https://doi.org/10.1007/s10548-015-0448-0">https://doi.org/10.1007/s10548-015-0448-0</a></p>
+<p>Wen, H., &amp; Liu, Z. (2016). Separating Fractal and Oscillatory Components
+in the Power Spectrum of Neurophysiological Signal.
+Brain Topography, 29(1), 13–26.
+<a class="reference external" href="https://doi.org/10.1007/s10548-015-0448-0">https://doi.org/10.1007/s10548-015-0448-0</a></p>
 </dd></dl>
 
 <span class="target" id="sphx-glr-backreferences-pyrasa-irasa-irasa-sprint"></span></section>

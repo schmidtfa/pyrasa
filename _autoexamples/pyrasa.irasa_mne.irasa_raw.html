@@ -405,23 +405,24 @@ relevant parameters such as sampling frequency (<em class="xref py py-obj">sfreq
 to make sure the model is specified correctly.</p></li>
 <li><p><strong>band</strong> (<em>tuple</em><em> of </em><em>(</em><em>float</em><em>, </em><em>float</em><em>)</em><em>, </em><em>optional</em><em>, </em><em>default:</em><em> (</em><em>1.0</em><em>, </em><em>100.0</em><em>)</em>) – A tuple specifying the lower and upper bounds of the frequency range (in Hz) used
 for extracting the aperiodic and periodic spectra.</p></li>
-<li><p><strong>duration</strong> (<em>float</em><em>, </em><em>required</em>) – The duration (in seconds) of each segment used to calculate the power spectral density (PSD).
-This must be less than the total duration of the data.</p></li>
-<li><p><strong>overlap</strong> (<em>float</em><em> or </em><em>int</em><em>, </em><em>optional</em><em>, </em><em>default: 50</em>) – The overlap between segments, specified as a percentage (0-100).</p></li>
+<li><p><strong>duration</strong> (<em>float</em><em> | </em><em>None</em><em>, </em><em>default None</em>) – Duration of each segment used to estimate the power spectral
+density (PSD), in seconds. Must be provided and must be shorter
+than the total recording duration.</p></li>
+<li><p><strong>overlap</strong> (<em>float</em><em> | </em><em>int</em><em>, </em><em>default 50</em>) – Overlap between consecutive segments, expressed as a percentage.
+Must be strictly between 0 and 100.</p></li>
 <li><p><strong>hset_info</strong> (<em>tuple</em><em> of </em><em>(</em><em>float</em><em>, </em><em>float</em><em>, </em><em>float</em><em>)</em><em>, </em><em>optional</em><em>, </em><em>default:</em><em> (</em><em>1.05</em><em>, </em><em>2.0</em><em>, </em><em>0.05</em><em>)</em>) – Contains the range of up/downsampling factors used in the IRASA algorithm.
 This should be a tuple specifying the (min, max, step) values for the resampling.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><p>A custom object containing the separated aperiodic and periodic components of the data:
-- <em class="xref py py-obj">periodic</em>: An instance of <em class="xref py py-obj">PeriodicSpectrumArray</em>, which includes the periodic</p>
-<blockquote>
-<div><p>(oscillatory) component of the power spectrum.</p>
-</div></blockquote>
+<dd class="field-even"><p><p>Object containing the IRASA decomposition with two MNE-compatible
+spectral representations:</p>
 <ul class="simple">
-<li><p><em class="xref py py-obj">aperiodic</em>: An instance of <em class="xref py py-obj">AperiodicSpectrumArray</em>, which includes the aperiodic
-(fractal) component of the power spectrum.</p></li>
+<li><p><em class="xref py py-obj">periodic</em>: PeriodicSpectrumArray containing the periodic</p></li>
 </ul>
+<p>(oscillatory) component of the power spectrum.
+- <em class="xref py py-obj">aperiodic</em>: AperiodicSpectrumArray containing the aperiodic
+(fractal) component of the power spectrum.</p>
 </p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -433,14 +434,11 @@ This should be a tuple specifying the (min, max, step) values for the resampling
 of Neurophysiological Signal. Brain Topography, 29(1), 13–26.
 <a class="reference external" href="https://doi.org/10.1007/s10548-015-0448-0">https://doi.org/10.1007/s10548-015-0448-0</a></p>
 <p class="rubric">Notes</p>
-<ul class="simple">
-<li><p>Ensure that <em class="xref py py-obj">data</em> does not contain any bad channels (<em class="xref py py-obj">data.info[‘bads’]</em> should be empty),
-as this could affect the results.</p></li>
-<li><p>The overlap percentage should be carefully chosen to balance between segment independence
-and sufficient data for analysis. A value between 0 and 100% is valid.</p></li>
-<li><p>The function will raise assertions if the input parameters are not consistent with the
-expected formats or if the provided <em class="xref py py-obj">duration</em> exceeds the length of the data.</p></li>
-</ul>
+<p>The input data must not contain channels marked as bad in
+<em class="xref py py-obj">data.info[‘bads’]</em>.</p>
+<p>Power spectral densities are estimated using overlapping segments
+and median averaging. The recording’s high-pass and low-pass filter
+settings are passed to the underlying IRASA implementation.</p>
 </dd></dl>
 
 <span class="target" id="sphx-glr-backreferences-pyrasa-irasa-mne-irasa-raw"></span></section>

@@ -394,11 +394,13 @@
 <span class="sd">    band : tuple of (float, float), optional, default: (1.0, 100.0)</span>
 <span class="sd">        A tuple specifying the lower and upper bounds of the frequency range (in Hz) used</span>
 <span class="sd">        for extracting the aperiodic and periodic spectra.</span>
-<span class="sd">    duration : float, required</span>
-<span class="sd">        The duration (in seconds) of each segment used to calculate the power spectral density (PSD).</span>
-<span class="sd">        This must be less than the total duration of the data.</span>
-<span class="sd">    overlap : float or int, optional, default: 50</span>
-<span class="sd">        The overlap between segments, specified as a percentage (0-100).</span>
+<span class="sd">    duration : float | None, default None</span>
+<span class="sd">        Duration of each segment used to estimate the power spectral</span>
+<span class="sd">        density (PSD), in seconds. Must be provided and must be shorter</span>
+<span class="sd">        than the total recording duration.</span>
+<span class="sd">    overlap : float | int, default 50</span>
+<span class="sd">        Overlap between consecutive segments, expressed as a percentage.</span>
+<span class="sd">        Must be strictly between 0 and 100.</span>
 <span class="sd">    hset_info : tuple of (float, float, float), optional, default: (1.05, 2.0, 0.05)</span>
 <span class="sd">        Contains the range of up/downsampling factors used in the IRASA algorithm.</span>
 <span class="sd">        This should be a tuple specifying the (min, max, step) values for the resampling.</span>
@@ -406,11 +408,13 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    IrasaRaw</span>
-<span class="sd">        A custom object containing the separated aperiodic and periodic components of the data:</span>
-<span class="sd">        - `periodic`: An instance of `PeriodicSpectrumArray`, which includes the periodic</span>
-<span class="sd">          (oscillatory) component of the power spectrum.</span>
-<span class="sd">        - `aperiodic`: An instance of `AperiodicSpectrumArray`, which includes the aperiodic</span>
-<span class="sd">          (fractal) component of the power spectrum.</span>
+<span class="sd">        Object containing the IRASA decomposition with two MNE-compatible</span>
+<span class="sd">        spectral representations:</span>
+
+<span class="sd">        - `periodic`: PeriodicSpectrumArray containing the periodic</span>
+<span class="sd">        (oscillatory) component of the power spectrum.</span>
+<span class="sd">        - `aperiodic`: AperiodicSpectrumArray containing the aperiodic</span>
+<span class="sd">        (fractal) component of the power spectrum.</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
@@ -420,13 +424,12 @@
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    - Ensure that `data` does not contain any bad channels (`data.info[&#39;bads&#39;]` should be empty),</span>
-<span class="sd">      as this could affect the results.</span>
-<span class="sd">    - The overlap percentage should be carefully chosen to balance between segment independence</span>
-<span class="sd">      and sufficient data for analysis. A value between 0 and 100% is valid.</span>
-<span class="sd">    - The function will raise assertions if the input parameters are not consistent with the</span>
-<span class="sd">      expected formats or if the provided `duration` exceeds the length of the data.</span>
+<span class="sd">    The input data must not contain channels marked as bad in</span>
+<span class="sd">    `data.info[&#39;bads&#39;]`.</span>
 
+<span class="sd">    Power spectral densities are estimated using overlapping segments</span>
+<span class="sd">    and median averaging. The recording&#39;s high-pass and low-pass filter</span>
+<span class="sd">    settings are passed to the underlying IRASA implementation.</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="c1"># set parameters &amp; safety checks</span>
@@ -491,8 +494,9 @@
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    data : mne.Epochs</span>
-<span class="sd">        The time-series data used to extract aperiodic and periodic power spectra.</span>
-<span class="sd">        This should be an instance of `mne.Epochs`.</span>
+<span class="sd">        Epoched neurophysiological time-series data used to estimate</span>
+<span class="sd">        the periodic and aperiodic power spectra. Any MNE object</span>
+<span class="sd">        inheriting from `mne.BaseEpochs` is supported.</span>
 <span class="sd">    band : tuple of (float, float), optional, default: (1.0, 100.0)</span>
 <span class="sd">        A tuple specifying the lower and upper bounds of the frequency range (in Hz) used</span>
 <span class="sd">        for extracting the aperiodic and periodic spectra.</span>
@@ -502,16 +506,31 @@
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    aperiodic : AperiodicEpochsSpectrum</span>
-<span class="sd">        The aperiodic component of the data as an `AperiodicEpochsSpectrum` object.</span>
-<span class="sd">    periodic : PeriodicEpochsSpectrum</span>
-<span class="sd">        The periodic component of the data as a `PeriodicEpochsSpectrum` object.</span>
+<span class="sd">    IrasaEpoched</span>
+<span class="sd">    Object containing the IRASA decomposition for each epoch and</span>
+<span class="sd">    channel, with two MNE-compatible spectral representations:</span>
+
+<span class="sd">    - `periodic`: PeriodicEpochsSpectrum containing the periodic</span>
+<span class="sd">      (oscillatory) component of the power spectrum.</span>
+<span class="sd">    - `aperiodic`: AperiodicEpochsSpectrum containing the aperiodic</span>
+<span class="sd">      (fractal) component of the power spectrum.</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
 <span class="sd">    Wen, H., &amp; Liu, Z. (2016). Separating Fractal and Oscillatory Components in the Power Spectrum</span>
 <span class="sd">    of Neurophysiological Signal. Brain Topography, 29(1), 13–26.</span>
 <span class="sd">    https://doi.org/10.1007/s10548-015-0448-0</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    IRASA is applied independently to each epoch using its full duration</span>
+<span class="sd">    for spectral estimation. No averaging across epochs is performed.</span>
+
+<span class="sd">    The original event information and event ID mapping are preserved</span>
+<span class="sd">    in the returned spectral objects.</span>
+
+<span class="sd">    The input data must not contain channels marked as bad in</span>
+<span class="sd">    `data.info[&#39;bads&#39;]`.</span>
 
 <span class="sd">    &quot;&quot;&quot;</span>
 
@@ -558,7 +577,11 @@
 
     <span class="k">return</span> <span class="n">IrasaEpoched</span><span class="p">(</span>
         <span class="n">periodic</span><span class="o">=</span><span class="n">PeriodicEpochsSpectrum</span><span class="p">(</span>
-            <span class="n">psds_periodic</span><span class="p">,</span> <span class="n">info</span><span class="p">,</span> <span class="n">freqs</span><span class="o">=</span><span class="n">irasa_spectrum</span><span class="o">.</span><span class="n">freqs</span><span class="p">,</span> <span class="n">events</span><span class="o">=</span><span class="n">events</span><span class="p">,</span> <span class="n">event_id</span><span class="o">=</span><span class="n">event_ids</span>
+            <span class="n">psds_periodic</span><span class="p">,</span>
+            <span class="n">info</span><span class="p">,</span>
+            <span class="n">freqs</span><span class="o">=</span><span class="n">irasa_spectrum</span><span class="o">.</span><span class="n">freqs</span><span class="p">,</span>
+            <span class="n">events</span><span class="o">=</span><span class="n">events</span><span class="p">,</span>
+            <span class="n">event_id</span><span class="o">=</span><span class="n">event_ids</span><span class="p">,</span>
         <span class="p">),</span>
         <span class="n">aperiodic</span><span class="o">=</span><span class="n">AperiodicEpochsSpectrum</span><span class="p">(</span>
             <span class="n">psds_aperiodic</span><span class="p">,</span> <span class="n">info</span><span class="p">,</span> <span class="n">freqs</span><span class="o">=</span><span class="n">irasa_spectrum</span><span class="o">.</span><span class="n">freqs</span><span class="p">,</span> <span class="n">events</span><span class="o">=</span><span class="n">events</span><span class="p">,</span> <span class="n">event_id</span><span class="o">=</span><span class="n">event_ids</span>

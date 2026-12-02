@@ -400,8 +400,9 @@ EEG/MEG analyses.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>data</strong> (<em>mne.Epochs</em>) – The time-series data used to extract aperiodic and periodic power spectra.
-This should be an instance of <code class="xref py py-obj docutils literal notranslate"><span class="pre">mne.Epochs</span></code>.</p></li>
+<li><p><strong>data</strong> (<em>mne.Epochs</em>) – Epoched neurophysiological time-series data used to estimate
+the periodic and aperiodic power spectra. Any MNE object
+inheriting from <code class="xref py py-obj docutils literal notranslate"><span class="pre">mne.BaseEpochs</span></code> is supported.</p></li>
 <li><p><strong>band</strong> (<em>tuple</em><em> of </em><em>(</em><em>float</em><em>, </em><em>float</em><em>)</em><em>, </em><em>optional</em><em>, </em><em>default:</em><em> (</em><em>1.0</em><em>, </em><em>100.0</em><em>)</em>) – A tuple specifying the lower and upper bounds of the frequency range (in Hz) used
 for extracting the aperiodic and periodic spectra.</p></li>
 <li><p><strong>hset_info</strong> (<em>tuple</em><em> of </em><em>(</em><em>float</em><em>, </em><em>float</em><em>, </em><em>float</em><em>)</em><em>, </em><em>optional</em><em>, </em><em>default:</em><em> (</em><em>1.05</em><em>, </em><em>2.0</em><em>, </em><em>0.05</em><em>)</em>) – Contains the range of up/downsampling factors used in the IRASA algorithm.
@@ -410,8 +411,11 @@ This should be a tuple specifying the (min, max, step) values for the resampling
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><ul class="simple">
-<li><p><strong>aperiodic</strong> (<em>AperiodicEpochsSpectrum</em>) – The aperiodic component of the data as an <em class="xref py py-obj">AperiodicEpochsSpectrum</em> object.</p></li>
-<li><p><strong>periodic</strong> (<em>PeriodicEpochsSpectrum</em>) – The periodic component of the data as a <em class="xref py py-obj">PeriodicEpochsSpectrum</em> object.</p></li>
+<li><p><em>IrasaEpoched</em></p></li>
+<li><p><em>Object containing the IRASA decomposition for each epoch and</em></p></li>
+<li><p><em>channel, with two MNE-compatible spectral representations</em></p></li>
+<li><p><strong>- `periodic`</strong> (<em>PeriodicEpochsSpectrum containing the periodic</em>) – (oscillatory) component of the power spectrum.</p></li>
+<li><p><strong>- `aperiodic`</strong> (<em>AperiodicEpochsSpectrum containing the aperiodic</em>) – (fractal) component of the power spectrum.</p></li>
 </ul>
 </p>
 </dd>
@@ -420,6 +424,13 @@ This should be a tuple specifying the (min, max, step) values for the resampling
 <p>Wen, H., &amp; Liu, Z. (2016). Separating Fractal and Oscillatory Components in the Power Spectrum
 of Neurophysiological Signal. Brain Topography, 29(1), 13–26.
 <a class="reference external" href="https://doi.org/10.1007/s10548-015-0448-0">https://doi.org/10.1007/s10548-015-0448-0</a></p>
+<p class="rubric">Notes</p>
+<p>IRASA is applied independently to each epoch using its full duration
+for spectral estimation. No averaging across epochs is performed.</p>
+<p>The original event information and event ID mapping are preserved
+in the returned spectral objects.</p>
+<p>The input data must not contain channels marked as bad in
+<em class="xref py py-obj">data.info[‘bads’]</em>.</p>
 </dd></dl>
 
 <span class="target" id="sphx-glr-backreferences-pyrasa-irasa-mne-irasa-epochs"></span></section>

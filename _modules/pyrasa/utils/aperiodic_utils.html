@@ -387,69 +387,90 @@
 
 <div class="viewcode-block" id="compute_aperiodic_model">
 <a class="viewcode-back" href="../../../_autoexamples/pyrasa.utils.aperiodic_utils.compute_aperiodic_model.html#pyrasa.utils.aperiodic_utils.compute_aperiodic_model">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">compute_aperiodic_model</span><span class="p">(</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">compute_aperiodic_model</span><span class="p">(</span>  <span class="c1"># noqa: C901</span>
     <span class="n">aperiodic_spectrum</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">freqs</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">fit_func</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">type</span><span class="p">[</span><span class="n">AbstractFitFun</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39;fixed&#39;</span><span class="p">,</span>
     <span class="n">ch_names</span><span class="p">:</span> <span class="n">Iterable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">scale</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">scale_percentile</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">5.0</span><span class="p">,</span>
     <span class="n">fit_bounds</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AperiodicFit</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Computes aperiodic parameters from the aperiodic spectrum using scipy&#39;s curve fitting function.</span>
+<span class="sd">    Fit a parametric model to the aperiodic component of a power spectrum.</span>
 
-<span class="sd">    This function can be used to model the aperiodic (1/f-like) component of the power spectrum. Per default, users can</span>
-<span class="sd">    choose between a fixed or knee model fit or specify their own fit method see examples custom_fit_functions.ipynb</span>
-<span class="sd">    for an example. The function returns the fitted parameters for each channel along with some</span>
-<span class="sd">    goodness of fit metrics.</span>
+<span class="sd">    Fit the aperiodic (1/f-like) component of the power spectrum separately</span>
+<span class="sd">    for each channel. Two models are available by default: a fixed model</span>
+<span class="sd">    describing a power-law relationship without a knee, and a knee model</span>
+<span class="sd">    that additionally captures a bend in the aperiodic spectrum.</span>
+
+<span class="sd">    Custom fitting functions can be provided as subclasses of</span>
+<span class="sd">    `AbstractFitFun`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    aperiodic_spectrum : np.ndarray</span>
-<span class="sd">        A 1 or 2D array of power values for the aperiodic spectrum where the shape is</span>
-<span class="sd">        expected to be either (Samples,) or (Channels, Samples).</span>
-<span class="sd">    freqs : np.ndarray</span>
-<span class="sd">        A 1D array of frequency values corresponding to the aperiodic spectrum.</span>
-<span class="sd">    fit_func : str or type[AbstractFitFun], optional</span>
-<span class="sd">        The fitting function to use. Can be &quot;fixed&quot; for a linear fit or &quot;knee&quot; for a fit that includes a</span>
-<span class="sd">        knee (bend) in the spectrum or a class that is inherited from AbstractFitFun. The default is &#39;fixed&#39;.</span>
-<span class="sd">    ch_names : Iterable or None, optional</span>
-<span class="sd">        Channel names corresponding to the aperiodic spectrum. If None, channels will be named numerically</span>
-<span class="sd">        in ascending order. Default is None.</span>
-<span class="sd">    scale : bool, optional</span>
-<span class="sd">        Whether to scale the data to improve fitting accuracy. This is useful in cases where</span>
-<span class="sd">        power values are very small (e.g., 1e-28), which may lead to numerical precision issues during fitting.</span>
-<span class="sd">        After fitting, the parameters are rescaled to match the original data scale. Default is False.</span>
-<span class="sd">    fit_bounds : tuple[float, float] or None, optional</span>
-<span class="sd">        Tuple specifying the lower and upper frequency bounds for the fit function. If None, the entire frequency</span>
-<span class="sd">        range is used. Otherwise, the spectrum is cropped to the specified bounds. Default is None.</span>
+<span class="sd">    aperiodic_spectrum : np.ndarray, shape (n_freqs,) or (n_channels, n_freqs)</span>
+<span class="sd">        Aperiodic power spectral values for one or multiple channels.</span>
+<span class="sd">        One-dimensional input is treated as a single-channel spectrum.</span>
+<span class="sd">    freqs : np.ndarray, shape (n_freqs,)</span>
+<span class="sd">        Frequency values corresponding to the aperiodic spectrum, in Hz.</span>
+<span class="sd">    fit_func : str | type[AbstractFitFun], default &#39;fixed&#39;</span>
+<span class="sd">        Model used to fit the aperiodic spectrum. Options are:</span>
+
+<span class="sd">        - &#39;fixed&#39;: Fit a power-law model without a knee, characterized</span>
+<span class="sd">        by an offset and exponent.</span>
+<span class="sd">        - &#39;knee&#39;: Fit a model including a spectral knee.</span>
+<span class="sd">        - A subclass of `AbstractFitFun` defining a custom fitting model.</span>
+
+<span class="sd">    ch_names : list | tuple | np.ndarray | None, optional</span>
+<span class="sd">        Channel names corresponding to the aperiodic spectrum.</span>
+<span class="sd">        If None, channels are assigned numerical string labels</span>
+<span class="sd">        starting from &#39;0&#39;.</span>
+<span class="sd">    scale : bool, default False</span>
+<span class="sd">        Whether to scale the aperiodic spectrum before fitting to improve</span>
+<span class="sd">        numerical stability. This can be useful when power values are</span>
+<span class="sd">        very small. The scaling factor is passed to the fitting model</span>
+<span class="sd">        to account for the original data scale.</span>
+<span class="sd">    scale_percentile : float, default 5.0</span>
+<span class="sd">        Percentile of the aperiodic power values used to determine the</span>
+<span class="sd">        scaling factor. Must be between 0 and 100. The percentile is</span>
+<span class="sd">        calculated across all channels and frequencies included in the fit,</span>
+<span class="sd">        providing a common scaling factor. A value of 0 uses the minimum</span>
+<span class="sd">        power value. Only used when `scale=True`.</span>
+<span class="sd">    fit_bounds : tuple[float, float] | None, optional</span>
+<span class="sd">        Lower and upper frequency bounds for model fitting, in Hz.</span>
+<span class="sd">        Both bounds must lie strictly within the available frequency</span>
+<span class="sd">        range. Frequencies equal to the specified bounds are included.</span>
+<span class="sd">        If None, the full available frequency range is used.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    AperiodicFit</span>
-<span class="sd">        An object containing three pandas DataFrames:</span>
-<span class="sd">            - aperiodic_params : pd.DataFrame</span>
-<span class="sd">                A DataFrame containing the fitted aperiodic parameters for each channel.</span>
-<span class="sd">            - gof : pd.DataFrame</span>
-<span class="sd">                A DataFrame containing the goodness of fit metrics for each channel.</span>
-<span class="sd">            - model : pd.DataFrame</span>
-<span class="sd">                A DataFrame containing the predicted aperiodic model for each channel.</span>
+<span class="sd">        Object containing three pandas DataFrames:</span>
+
+<span class="sd">        - `aperiodic_params`: Fitted model parameters for each channel,</span>
+<span class="sd">        including a `ch_name` column.</span>
+<span class="sd">        - `gof`: Goodness-of-fit metrics for each channel, including</span>
+<span class="sd">        a `ch_name` column.</span>
+<span class="sd">        - `model`: Predicted aperiodic power values for each channel</span>
+<span class="sd">        at the fitted frequencies, including a `ch_name` column.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    This function fits the aperiodic component of the power spectrum using scipy&#39;s curve fitting function.</span>
-<span class="sd">    The fitting can be performed using either a simple linear model (&#39;fixed&#39;) or a more complex model</span>
-<span class="sd">    that includes a &quot;knee&quot; point, where the spectrum bends. The resulting parameters can help in</span>
-<span class="sd">    understanding the underlying characteristics of the aperiodic component in the data.</span>
+<span class="sd">    If the first frequency value is 0 Hz, a warning is issued and this</span>
+<span class="sd">    frequency is excluded from model fitting.</span>
 
-<span class="sd">    If the `fit_bounds` parameter is used, it ensures that only the specified frequency range is considered</span>
-<span class="sd">    for fitting, which can be important to avoid fitting artifacts outside the region of interest.</span>
+<span class="sd">    When `scale=True`, the scaling factor is determined after applying</span>
+<span class="sd">    the specified frequency bounds and excluding 0 Hz, if present.</span>
 
-<span class="sd">    The `scale` parameter can be crucial when dealing with data that have extremely small values,</span>
-<span class="sd">    as it helps to mitigate issues related to machine precision during the fitting process.</span>
+<span class="sd">    For the built-in fixed and knee models, goodness-of-fit metrics are</span>
+<span class="sd">    calculated in log10 power space, whereas the returned model predictions</span>
+<span class="sd">    are expressed in the original linear power scale.</span>
 
-<span class="sd">    The function asserts that the input data are of the correct type and shape, and raises warnings</span>
-<span class="sd">    if the first frequency value is zero, as this can cause issues during model fitting.</span>
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    compute_aperiodic_model_sprint</span>
+<span class="sd">    pyrasa.utils.fit_funcs.AbstractFitFun</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">aperiodic_spectrum</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">),</span> <span class="s1">&#39;aperiodic_spectrum should be a numpy array.&#39;</span>
@@ -463,6 +484,9 @@
     <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span>
         <span class="n">ch_names</span><span class="p">,</span> <span class="nb">list</span> <span class="o">|</span> <span class="nb">tuple</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span>
     <span class="p">),</span> <span class="s1">&#39;Channel names should be of type list, tuple or numpy.ndarray or None&#39;</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">scale_percentile</span> <span class="o">&lt;=</span> <span class="mi">100</span><span class="p">:</span>  <span class="c1"># noqa: PLR2004</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;scale_percentile must be between 0 and 100.&#39;</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">fit_bounds</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">fmin</span><span class="p">,</span> <span class="n">fmax</span> <span class="o">=</span> <span class="n">freqs</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">freqs</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
@@ -488,8 +512,18 @@
         <span class="k">def</span><span class="w"> </span><span class="nf">num_zeros</span><span class="p">(</span><span class="n">decimal</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span> <span class="k">if</span> <span class="n">decimal</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">decimal</span><span class="p">)))</span> <span class="o">-</span> <span class="mi">1</span>
 
-        <span class="n">scale_factor</span> <span class="o">=</span> <span class="mi">10</span> <span class="o">**</span> <span class="n">num_zeros</span><span class="p">(</span><span class="n">aperiodic_spectrum</span><span class="o">.</span><span class="n">min</span><span class="p">())</span>
-        <span class="n">aperiodic_spectrum</span> <span class="o">=</span> <span class="n">aperiodic_spectrum</span> <span class="o">*</span> <span class="n">scale_factor</span>
+        <span class="n">reference_power</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">aperiodic_spectrum</span><span class="p">,</span> <span class="n">scale_percentile</span><span class="p">)</span>
+        <span class="n">scale_factor</span> <span class="o">=</span> <span class="mf">10.0</span> <span class="o">**</span> <span class="n">num_zeros</span><span class="p">(</span><span class="n">reference_power</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">scale_factor</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;Scaling factor is not finite.&#39;</span><span class="p">)</span>
+
+        <span class="n">scaled_spectrum</span> <span class="o">=</span> <span class="n">aperiodic_spectrum</span> <span class="o">*</span> <span class="n">scale_factor</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">scaled_spectrum</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;Scaling produced non-finite values.&#39;</span><span class="p">)</span>
+
+        <span class="n">aperiodic_spectrum</span> <span class="o">=</span> <span class="n">scaled_spectrum</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">scale_factor</span> <span class="o">=</span> <span class="mi">1</span>
 
@@ -527,63 +561,92 @@
     <span class="n">fit_bounds</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AperiodicFit</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Extracts aperiodic parameters from the aperiodic spectrogram using scipy&#39;s curve fitting</span>
-<span class="sd">    function.</span>
+<span class="sd">    Fit parametric aperiodic models to a time-resolved power spectrum.</span>
 
-<span class="sd">    This function computes aperiodic parameters for each time point in the spectrogram by applying either one of</span>
-<span class="sd">    two different curve fitting functions (`fixed` or `knee`) or a custom function specified by user to the data.</span>
-<span class="sd">    See examples custom_fit_functions.ipynb. The parameters, along with the goodness of</span>
-<span class="sd">    fit for each time point, are returned in a concatenated format.</span>
+<span class="sd">    Fit the aperiodic (1/f-like) component of a spectrogram separately</span>
+<span class="sd">    for each channel and time point.</span>
+
+<span class="sd">    Two models are available by default: a fixed model describing a</span>
+<span class="sd">    power-law relationship without a knee, and a knee model that</span>
+<span class="sd">    additionally captures a bend in the aperiodic spectrum. Custom</span>
+<span class="sd">    fitting functions can be provided as subclasses of `AbstractFitFun`.</span>
+
+<span class="sd">    The fitted parameters, goodness-of-fit metrics, and model predictions</span>
+<span class="sd">    are combined across time points and annotated with their</span>
+<span class="sd">    corresponding time values.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    aperiodic_spectrum : np.ndarray</span>
-<span class="sd">        A 2 or 3D array of power values from the aperiodic spectrogram, with shape (Frequencies, Time)</span>
-<span class="sd">        or (Channels, Frequencies, Time).</span>
-<span class="sd">    freqs : np.ndarray</span>
-<span class="sd">        A 1D array of frequency values corresponding to the aperiodic spectrogram.</span>
-<span class="sd">    times : np.ndarray</span>
-<span class="sd">        A 1D array of time values corresponding to the aperiodic spectrogram.</span>
-<span class="sd">    fit_func : str or type[AbstractFitFun], optional</span>
-<span class="sd">        The fitting function to use. Can be &quot;fixed&quot; for a linear fit or &quot;knee&quot; for a fit that includes a</span>
-<span class="sd">        knee (bend) in the spectrum or a class that is inherited from AbstractFitFun. The default is &#39;fixed&#39;..</span>
-<span class="sd">    ch_names : Iterable or None, optional</span>
-<span class="sd">        Channel names corresponding to the aperiodic spectrogram. If None, channels will be named numerically</span>
-<span class="sd">        in ascending order. Default is None.</span>
-<span class="sd">    scale : bool, optional</span>
-<span class="sd">        Whether to scale the data to improve fitting accuracy. This is useful when fitting a knee in cases where</span>
-<span class="sd">        power values are very small, leading to numerical precision issues. Default is False.</span>
-<span class="sd">    fit_bounds : tuple[float, float] or None, optional</span>
-<span class="sd">        Tuple specifying the lower and upper frequency bounds for the fit function. If None, the entire frequency</span>
-<span class="sd">        range is used. Otherwise, the spectrum is cropped to the specified bounds before fitting. Default is None.</span>
+<span class="sd">    aperiodic_spectrum : np.ndarray, shape (n_channels, n_freqs, n_times)</span>
+<span class="sd">        Time-resolved aperiodic power spectral values. The last</span>
+<span class="sd">        dimension represents time.</span>
+<span class="sd">    freqs : np.ndarray, shape (n_freqs,)</span>
+<span class="sd">        Frequency values corresponding to the aperiodic spectrogram,</span>
+<span class="sd">        in Hz.</span>
+<span class="sd">    times : np.ndarray, shape (n_times,)</span>
+<span class="sd">        Time values corresponding to the aperiodic spectrogram,</span>
+<span class="sd">        in seconds.</span>
+<span class="sd">    fit_func : str | type[AbstractFitFun], default &#39;fixed&#39;</span>
+<span class="sd">        Model used to fit the aperiodic spectrum. Options are:</span>
+
+<span class="sd">        - &#39;fixed&#39;: Fit a power-law model without a knee, characterized</span>
+<span class="sd">        by an offset and exponent.</span>
+<span class="sd">        - &#39;knee&#39;: Fit a model including a spectral knee.</span>
+<span class="sd">        - A subclass of `AbstractFitFun` defining a custom fitting model.</span>
+
+<span class="sd">    scale : bool, default False</span>
+<span class="sd">        Whether to scale the aperiodic spectrum before fitting to improve</span>
+<span class="sd">        numerical stability. This can be useful when power values are</span>
+<span class="sd">        very small. The scaling factor is passed to the fitting model</span>
+<span class="sd">        to account for the original data scale.</span>
+<span class="sd">    ch_names : list | tuple | np.ndarray | None, optional</span>
+<span class="sd">        Channel names corresponding to the aperiodic spectrogram.</span>
+<span class="sd">        If None, channels are assigned numerical string labels</span>
+<span class="sd">        starting from &#39;0&#39;.</span>
+<span class="sd">    fit_bounds : tuple[float, float] | None, optional</span>
+<span class="sd">        Lower and upper frequency bounds for model fitting, in Hz.</span>
+<span class="sd">        Both bounds must lie strictly within the available frequency</span>
+<span class="sd">        range. Frequencies equal to the specified bounds are included.</span>
+<span class="sd">        If None, the full available frequency range is used.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    AperiodicFit</span>
-<span class="sd">        An object containing three pandas DataFrames:</span>
-<span class="sd">            - aperiodic_params : pd.DataFrame</span>
-<span class="sd">                A DataFrame containing the aperiodic parameters (e.g., Offset and Exponent)</span>
-<span class="sd">                for each channel and each time point.</span>
-<span class="sd">            - gof : pd.DataFrame</span>
-<span class="sd">                A DataFrame containing the goodness of fit metrics for each channel and each time point.</span>
-<span class="sd">            - model : pd.DataFrame</span>
-<span class="sd">                A DataFrame containing the predicted aperiodic model for each channel and each time point.</span>
+<span class="sd">        Object containing three pandas DataFrames:</span>
+
+<span class="sd">        - `aperiodic_params`: Fitted model parameters for each channel</span>
+<span class="sd">        and time point, including `ch_name` and `time` columns.</span>
+<span class="sd">        - `gof`: Goodness-of-fit metrics for each channel and time point,</span>
+<span class="sd">        including `ch_name` and `time` columns.</span>
+<span class="sd">        - `model`: Predicted aperiodic power values for each channel</span>
+<span class="sd">        and time point at the fitted frequencies, including</span>
+<span class="sd">        `ch_name` and `time` columns.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    This function iterates over each time point in the provided spectrogram to extract aperiodic parameters</span>
-<span class="sd">    using the specified fit function. It leverages the `compute_aperiodic_model` function for individual fits</span>
-<span class="sd">    at each time point, then combines the results across all time points into comprehensive DataFrames.</span>
+<span class="sd">    Models are fitted independently for each channel and time point.</span>
+<span class="sd">    No averaging across time points is performed.</span>
 
-<span class="sd">    The `fit_bounds` parameter allows for frequency range restrictions during fitting, which can help in focusing</span>
-<span class="sd">    the analysis on a particular frequency band of interest.</span>
+<span class="sd">    Fitting is performed using `compute_aperiodic_model`. When scaling</span>
+<span class="sd">    is enabled, a separate scaling factor is determined for each time</span>
+<span class="sd">    point using the default 5th percentile across its channels and</span>
+<span class="sd">    included frequencies.</span>
 
-<span class="sd">    Scaling the data using the `scale` parameter can be particularly important when dealing with very small power</span>
-<span class="sd">    values that might lead to poor fitting due to numerical precision limitations.</span>
+<span class="sd">    For the built-in fixed and knee models, goodness-of-fit metrics are</span>
+<span class="sd">    calculated in log10 power space, whereas the returned model predictions</span>
+<span class="sd">    are expressed in the original linear power scale.</span>
 
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    compute_aperiodic_model</span>
+<span class="sd">    pyrasa.utils.fit_funcs.AbstractFitFun</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="n">ap_t_list</span><span class="p">,</span> <span class="n">gof_t_list</span><span class="p">,</span> <span class="n">pred_t_list</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[],</span> <span class="p">[]</span>
+
+    <span class="n">is_2d</span> <span class="o">=</span> <span class="mi">2</span>
+    <span class="k">if</span> <span class="n">aperiodic_spectrum</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="n">is_2d</span><span class="p">:</span>
+        <span class="n">aperiodic_spectrum</span> <span class="o">=</span> <span class="n">aperiodic_spectrum</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">,</span> <span class="p">:,</span> <span class="p">:]</span>
 
     <span class="k">for</span> <span class="n">ix</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">times</span><span class="p">):</span>
         <span class="n">aperiodic_fit</span> <span class="o">=</span> <span class="n">compute_aperiodic_model</span><span class="p">(</span>

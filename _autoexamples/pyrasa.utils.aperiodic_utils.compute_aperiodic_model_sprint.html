@@ -391,51 +391,57 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="pyrasa.utils.aperiodic_utils.compute_aperiodic_model_sprint">
 <span class="sig-prename descclassname"><span class="pre">pyrasa.utils.aperiodic_utils.</span></span><span class="sig-name descname"><span class="pre">compute_aperiodic_model_sprint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">aperiodic_spectrum</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">freqs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">times</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fit_func</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">type</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="pyrasa.utils.fit_funcs.AbstractFitFun.html#pyrasa.utils.fit_funcs.AbstractFitFun" title="pyrasa.utils.fit_funcs.AbstractFitFun"><span class="pre">AbstractFitFun</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'fixed'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ch_names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Iterable</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fit_bounds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">AperiodicFit</span></span></span><a class="reference internal" href="../_modules/pyrasa/utils/aperiodic_utils.html#compute_aperiodic_model_sprint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pyrasa.utils.aperiodic_utils.compute_aperiodic_model_sprint" title="Link to this definition">#</a></dt>
-<dd><p>Extracts aperiodic parameters from the aperiodic spectrogram using scipy’s curve fitting
-function.</p>
-<p>This function computes aperiodic parameters for each time point in the spectrogram by applying either one of
-two different curve fitting functions (<em class="xref py py-obj">fixed</em> or <em class="xref py py-obj">knee</em>) or a custom function specified by user to the data.
-See examples custom_fit_functions.ipynb. The parameters, along with the goodness of
-fit for each time point, are returned in a concatenated format.</p>
+<dd><p>Fit parametric aperiodic models to a time-resolved power spectrum.</p>
+<p>Fit the aperiodic (1/f-like) component of a spectrogram separately
+for each channel and time point.</p>
+<p>Two models are available by default: a fixed model describing a
+power-law relationship without a knee, and a knee model that
+additionally captures a bend in the aperiodic spectrum. Custom
+fitting functions can be provided as subclasses of <code class="xref py py-obj docutils literal notranslate"><span class="pre">AbstractFitFun</span></code>.</p>
+<p>The fitted parameters, goodness-of-fit metrics, and model predictions
+are combined across time points and annotated with their
+corresponding time values.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>aperiodic_spectrum</strong> (<em>np.ndarray</em>) – A 2 or 3D array of power values from the aperiodic spectrogram, with shape (Frequencies, Time)
-or (Channels, Frequencies, Time).</p></li>
-<li><p><strong>freqs</strong> (<em>np.ndarray</em>) – A 1D array of frequency values corresponding to the aperiodic spectrogram.</p></li>
-<li><p><strong>times</strong> (<em>np.ndarray</em>) – A 1D array of time values corresponding to the aperiodic spectrogram.</p></li>
-<li><p><strong>fit_func</strong> (<em>str</em><em> or </em><em>type</em><em>[</em><a class="reference internal" href="pyrasa.utils.fit_funcs.AbstractFitFun.html#pyrasa.utils.fit_funcs.AbstractFitFun" title="pyrasa.utils.fit_funcs.AbstractFitFun"><em>AbstractFitFun</em></a><em>]</em><em>, </em><em>optional</em>) – The fitting function to use. Can be “fixed” for a linear fit or “knee” for a fit that includes a
-knee (bend) in the spectrum or a class that is inherited from AbstractFitFun. The default is ‘fixed’..</p></li>
-<li><p><strong>ch_names</strong> (<em>Iterable</em><em> or </em><em>None</em><em>, </em><em>optional</em>) – Channel names corresponding to the aperiodic spectrogram. If None, channels will be named numerically
-in ascending order. Default is None.</p></li>
-<li><p><strong>scale</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to scale the data to improve fitting accuracy. This is useful when fitting a knee in cases where
-power values are very small, leading to numerical precision issues. Default is False.</p></li>
-<li><p><strong>fit_bounds</strong> (<em>tuple</em><em>[</em><em>float</em><em>, </em><em>float</em><em>] or </em><em>None</em><em>, </em><em>optional</em>) – Tuple specifying the lower and upper frequency bounds for the fit function. If None, the entire frequency
-range is used. Otherwise, the spectrum is cropped to the specified bounds before fitting. Default is None.</p></li>
+<li><p><strong>aperiodic_spectrum</strong> (<em>np.ndarray</em><em>, </em><em>shape</em><em> (</em><em>n_channels</em><em>, </em><em>n_freqs</em><em>, </em><em>n_times</em><em>)</em>) – Time-resolved aperiodic power spectral values. The last
+dimension represents time.</p></li>
+<li><p><strong>freqs</strong> (<em>np.ndarray</em><em>, </em><em>shape</em><em> (</em><em>n_freqs</em><em>,</em><em>)</em>) – Frequency values corresponding to the aperiodic spectrogram,
+in Hz.</p></li>
+<li><p><strong>times</strong> (<em>np.ndarray</em><em>, </em><em>shape</em><em> (</em><em>n_times</em><em>,</em><em>)</em>) – Time values corresponding to the aperiodic spectrogram,
+in seconds.</p></li>
+<li><p><strong>fit_func</strong> (<em>str</em><em> | </em><em>type</em><em>[</em><a class="reference internal" href="pyrasa.utils.fit_funcs.AbstractFitFun.html#pyrasa.utils.fit_funcs.AbstractFitFun" title="pyrasa.utils.fit_funcs.AbstractFitFun"><em>AbstractFitFun</em></a><em>]</em><em>, </em><em>default 'fixed'</em>) – <p>Model used to fit the aperiodic spectrum. Options are:</p>
+<ul>
+<li><p>’fixed’: Fit a power-law model without a knee, characterized</p></li>
+</ul>
+<p>by an offset and exponent.
+- ‘knee’: Fit a model including a spectral knee.
+- A subclass of <code class="xref py py-obj docutils literal notranslate"><span class="pre">AbstractFitFun</span></code> defining a custom fitting model.</p>
+</p></li>
+<li><p><strong>scale</strong> (<em>bool</em><em>, </em><em>default False</em>) – Whether to scale the aperiodic spectrum before fitting to improve
+numerical stability. This can be useful when power values are
+very small. The scaling factor is passed to the fitting model
+to account for the original data scale.</p></li>
+<li><p><strong>ch_names</strong> (<em>list</em><em> | </em><em>tuple</em><em> | </em><em>np.ndarray</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Channel names corresponding to the aperiodic spectrogram.
+If None, channels are assigned numerical string labels
+starting from ‘0’.</p></li>
+<li><p><strong>fit_bounds</strong> (<em>tuple</em><em>[</em><em>float</em><em>, </em><em>float</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Lower and upper frequency bounds for model fitting, in Hz.
+Both bounds must lie strictly within the available frequency
+range. Frequencies equal to the specified bounds are included.
+If None, the full available frequency range is used.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><dl class="simple">
-<dt>An object containing three pandas DataFrames:</dt><dd><ul class="simple">
-<li><dl class="simple">
-<dt>aperiodic_params<span class="classifier">pd.DataFrame</span></dt><dd><p>A DataFrame containing the aperiodic parameters (e.g., Offset and Exponent)
-for each channel and each time point.</p>
-</dd>
-</dl>
-</li>
-<li><dl class="simple">
-<dt>gof<span class="classifier">pd.DataFrame</span></dt><dd><p>A DataFrame containing the goodness of fit metrics for each channel and each time point.</p>
-</dd>
-</dl>
-</li>
-<li><dl class="simple">
-<dt>model<span class="classifier">pd.DataFrame</span></dt><dd><p>A DataFrame containing the predicted aperiodic model for each channel and each time point.</p>
-</dd>
-</dl>
-</li>
+<dd class="field-even"><p><p>Object containing three pandas DataFrames:</p>
+<ul class="simple">
+<li><p><em class="xref py py-obj">aperiodic_params</em>: Fitted model parameters for each channel</p></li>
 </ul>
-</dd>
-</dl>
+<p>and time point, including <em class="xref py py-obj">ch_name</em> and <code class="xref py py-obj docutils literal notranslate"><span class="pre">time</span></code> columns.
+- <em class="xref py py-obj">gof</em>: Goodness-of-fit metrics for each channel and time point,
+including <em class="xref py py-obj">ch_name</em> and <code class="xref py py-obj docutils literal notranslate"><span class="pre">time</span></code> columns.
+- <em class="xref py py-obj">model</em>: Predicted aperiodic power values for each channel
+and time point at the fitted frequencies, including
+<em class="xref py py-obj">ch_name</em> and <code class="xref py py-obj docutils literal notranslate"><span class="pre">time</span></code> columns.</p>
 </p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -443,13 +449,19 @@ for each channel and each time point.</p>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>This function iterates over each time point in the provided spectrogram to extract aperiodic parameters
-using the specified fit function. It leverages the <a class="reference internal" href="pyrasa.utils.aperiodic_utils.compute_aperiodic_model.html#pyrasa.utils.aperiodic_utils.compute_aperiodic_model" title="pyrasa.utils.aperiodic_utils.compute_aperiodic_model"><code class="xref py py-obj docutils literal notranslate"><span class="pre">compute_aperiodic_model</span></code></a> function for individual fits
-at each time point, then combines the results across all time points into comprehensive DataFrames.</p>
-<p>The <em class="xref py py-obj">fit_bounds</em> parameter allows for frequency range restrictions during fitting, which can help in focusing
-the analysis on a particular frequency band of interest.</p>
-<p>Scaling the data using the <em class="xref py py-obj">scale</em> parameter can be particularly important when dealing with very small power
-values that might lead to poor fitting due to numerical precision limitations.</p>
+<p>Models are fitted independently for each channel and time point.
+No averaging across time points is performed.</p>
+<p>Fitting is performed using <a class="reference internal" href="pyrasa.utils.aperiodic_utils.compute_aperiodic_model.html#pyrasa.utils.aperiodic_utils.compute_aperiodic_model" title="pyrasa.utils.aperiodic_utils.compute_aperiodic_model"><code class="xref py py-obj docutils literal notranslate"><span class="pre">compute_aperiodic_model</span></code></a>. When scaling
+is enabled, a separate scaling factor is determined for each time
+point using the default 5th percentile across its channels and
+included frequencies.</p>
+<p>For the built-in fixed and knee models, goodness-of-fit metrics are
+calculated in log10 power space, whereas the returned model predictions
+are expressed in the original linear power scale.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="pyrasa.utils.aperiodic_utils.compute_aperiodic_model.html#pyrasa.utils.aperiodic_utils.compute_aperiodic_model" title="pyrasa.utils.aperiodic_utils.compute_aperiodic_model"><code class="xref py py-obj docutils literal notranslate"><span class="pre">compute_aperiodic_model</span></code></a>, <a class="reference internal" href="pyrasa.utils.fit_funcs.AbstractFitFun.html#pyrasa.utils.fit_funcs.AbstractFitFun" title="pyrasa.utils.fit_funcs.AbstractFitFun"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pyrasa.utils.fit_funcs.AbstractFitFun</span></code></a></p>
+</div>
 </dd></dl>
 
 <span class="target" id="sphx-glr-backreferences-pyrasa-utils-aperiodic-utils-compute-aperiodic-model-sprint"></span></section>

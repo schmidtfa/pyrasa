@@ -367,6 +367,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">get_peak_params</span><span class="p">(</span>  <span class="c1"># noqa C901</span>
     <span class="n">periodic_spectrum</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">freqs</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">aperiodic_spectrum</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">ch_names</span><span class="p">:</span> <span class="n">Iterable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">smooth</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="n">smoothing_window</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span>
@@ -391,6 +392,8 @@
 <span class="sd">        or [Frequencies]).</span>
 <span class="sd">    freqs : np.ndarray</span>
 <span class="sd">        1D array containing frequency values corresponding to the periodic spectrum.</span>
+<span class="sd">    aperiodic_spectrum : np.ndarray</span>
+<span class="sd">        Aperiodic power spectrum with the same shape as periodic_spectrum.</span>
 <span class="sd">    ch_names : Iterable or None, optional</span>
 <span class="sd">        List of channel names corresponding to the periodic spectrum. If None, channels are labeled numerically.</span>
 <span class="sd">        Default is None.</span>
@@ -423,7 +426,8 @@
 <span class="sd">        - &#39;ch_name&#39;: Channel name</span>
 <span class="sd">        - &#39;cf&#39;: Center frequency of the peak</span>
 <span class="sd">        - &#39;bw&#39;: Bandwidth of the peak</span>
-<span class="sd">        - &#39;pw&#39;: Peak height (power)</span>
+<span class="sd">        - &#39;pw&#39;: Peak height (power) in linear power units</span>
+<span class="sd">        - &#39;pw_rel&#39;: Log10 peak height relative to the aperiodic background.</span>
 
 
 <span class="sd">    Notes</span>
@@ -458,6 +462,7 @@
         <span class="n">freq_range</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">logical_and</span><span class="p">(</span><span class="n">freqs</span> <span class="o">&gt;</span> <span class="n">cut_spectrum</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">freqs</span> <span class="o">&lt;</span> <span class="n">cut_spectrum</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
         <span class="n">freqs</span> <span class="o">=</span> <span class="n">freqs</span><span class="p">[</span><span class="n">freq_range</span><span class="p">]</span>
         <span class="n">periodic_spectrum</span> <span class="o">=</span> <span class="n">periodic_spectrum</span><span class="p">[:,</span> <span class="n">freq_range</span><span class="p">]</span>
+        <span class="n">aperiodic_spectrum</span> <span class="o">=</span> <span class="n">aperiodic_spectrum</span><span class="p">[:,</span> <span class="n">freq_range</span><span class="p">]</span>
 
     <span class="c1"># filter signal to get a smoother spectrum for peak extraction</span>
     <span class="k">if</span> <span class="n">smooth</span><span class="p">:</span>
@@ -526,6 +531,8 @@
             <span class="n">rel_height</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>  <span class="c1"># relative peak height based on full width half prominence</span>
         <span class="p">)</span>
 
+        <span class="n">ap</span> <span class="o">=</span> <span class="n">aperiodic_spectrum</span><span class="p">[</span><span class="n">ix</span><span class="p">,</span> <span class="n">peaks</span><span class="p">]</span>
+
         <span class="n">peak_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
             <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
                 <span class="p">{</span>
@@ -533,6 +540,7 @@
                     <span class="s1">&#39;cf&#39;</span><span class="p">:</span> <span class="n">freqs</span><span class="p">[</span><span class="n">peaks</span><span class="p">],</span>
                     <span class="s1">&#39;bw&#39;</span><span class="p">:</span> <span class="n">peak_dict</span><span class="p">[</span><span class="s1">&#39;widths&#39;</span><span class="p">]</span> <span class="o">*</span> <span class="n">freq_step</span><span class="p">,</span>
                     <span class="s1">&#39;pw&#39;</span><span class="p">:</span> <span class="n">peak_dict</span><span class="p">[</span><span class="s1">&#39;prominences&#39;</span><span class="p">],</span>
+                    <span class="s1">&#39;pw_rel&#39;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">ap</span> <span class="o">+</span> <span class="n">x_det</span><span class="p">[</span><span class="n">peaks</span><span class="p">])</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">ap</span><span class="p">),</span>
                 <span class="p">}</span>
             <span class="p">)</span>
         <span class="p">)</span>
@@ -559,6 +567,7 @@
     <span class="n">periodic_spectrum</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">freqs</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">times</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">aperiodic_spectrum</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
     <span class="n">ch_names</span><span class="p">:</span> <span class="n">Iterable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">smooth</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="n">smoothing_window</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span>
@@ -640,6 +649,7 @@
         <span class="n">cur_df</span> <span class="o">=</span> <span class="n">get_peak_params</span><span class="p">(</span>
             <span class="n">periodic_spectrum</span><span class="p">[:,</span> <span class="p">:,</span> <span class="n">ix</span><span class="p">],</span>
             <span class="n">freqs</span><span class="p">,</span>
+            <span class="n">aperiodic_spectrum</span><span class="o">=</span><span class="n">aperiodic_spectrum</span><span class="p">[:,</span> <span class="p">:,</span> <span class="n">ix</span><span class="p">],</span>
             <span class="n">ch_names</span><span class="o">=</span><span class="n">ch_names</span><span class="p">,</span>
             <span class="n">smooth</span><span class="o">=</span><span class="n">smooth</span><span class="p">,</span>
             <span class="n">smoothing_window</span><span class="o">=</span><span class="n">smoothing_window</span><span class="p">,</span>

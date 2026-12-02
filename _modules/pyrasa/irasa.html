@@ -399,87 +399,121 @@
     <span class="n">hset_accuracy</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IrasaSpectrum</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Computes the aperiodic and periodic components of the power spectrum from a time series using the</span>
-<span class="sd">    Irregular Resampling Autocorrelation (IRASA) algorithm.</span>
+<span class="sd">    Decompose the power spectrum into aperiodic and periodic components using IRASA.</span>
 
-<span class="sd">    The IRASA algorithm works by resampling the signal using non-integer factors (h and 1/h),</span>
-<span class="sd">    which causes narrowband oscillatory (periodic) peaks to shift in frequency, while leaving the</span>
-<span class="sd">    aperiodic structure largely unaffected. By averaging the resulting power spectra across resampling</span>
-<span class="sd">    pairs and computing the median across those averages, IRASA suppresses periodic components and</span>
-<span class="sd">    isolates the aperiodic spectrum. Subtracting the aperiodic spectrum from the original spectrum</span>
-<span class="sd">    recovers the periodic spectrum.</span>
+<span class="sd">    Apply Irregular Resampling Auto-Spectral Analysis (IRASA; Wen &amp; Liu, 2016)</span>
+<span class="sd">    to separate the power spectrum of a time series into an aperiodic</span>
+<span class="sd">    (fractal) and a periodic (oscillatory) component.</span>
 
+<span class="sd">    IRASA resamples the signal using pairs of non-integer factors (h and 1/h).</span>
+<span class="sd">    This shifts oscillatory peaks in frequency while largely preserving the</span>
+<span class="sd">    aperiodic spectral structure. For each resampling pair, the geometric</span>
+<span class="sd">    mean of the resulting power spectra is calculated. The median across</span>
+<span class="sd">    resampling pairs provides an estimate of the aperiodic spectrum.</span>
+<span class="sd">    Subtracting this estimate from the original power spectrum yields the</span>
+<span class="sd">    periodic component.</span>
+
+<span class="sd">    Power spectral densities are estimated using Welch&#39;s method, with</span>
+<span class="sd">    optional multitaper estimation using discrete prolate spheroidal</span>
+<span class="sd">    sequences (DPSS).</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    data : np.ndarray</span>
-<span class="sd">        Time series data, where the shape is expected to be either (Samples,) or (Channels, Samples).</span>
+<span class="sd">    data : np.ndarray, shape (n_samples,) or (n_channels, n_samples)</span>
+<span class="sd">        Time-series data to decompose. One-dimensional input is treated</span>
+<span class="sd">        as a single-channel signal.</span>
 <span class="sd">    fs : int</span>
-<span class="sd">        Sampling frequency of the data in Hz.</span>
+<span class="sd">        Sampling frequency of the data, in Hz.</span>
 <span class="sd">    band : tuple[float, float]</span>
-<span class="sd">        The frequency range (lower and upper bounds in Hz) over which to compute the spectra.</span>
-<span class="sd">    nperseg : int | None</span>
-<span class="sd">        Length of each segment. Defaults to None if window is array_like, is set to the length of the window.</span>
-<span class="sd">    noverlap : int | None</span>
-<span class="sd">        Number of points to overlap between segments. If None, noverlap = nperseg // 2. Defaults to None.</span>
-<span class="sd">    nfft : int | None</span>
-<span class="sd">        Length of the FFT used, if a zero padded FFT is desired. If None, the FFT length is nperseg. Defaults to None.</span>
-<span class="sd">    detrend : str | function | False</span>
-<span class="sd">        Specifies how to detrend each segment. If detrend is a string, it is passed as the type argument to the detrend</span>
-<span class="sd">        function. If it is a function, it takes a segment and returns a detrended segment.</span>
-<span class="sd">        If detrend is False, no detrending is done. Defaults to ‘constant’.</span>
-<span class="sd">    scaling : &#39;density&#39;</span>
-<span class="sd">        Selects between computing the power spectral density (‘density’) where Pxx has units of V**2/Hz and computing</span>
-<span class="sd">        the squared magnitude spectrum (‘spectrum’) where Pxx has units of V**2,</span>
-<span class="sd">        if x is measured in V and fs is measured in Hz. Defaults to ‘density’</span>
-<span class="sd">    average : str</span>
-<span class="sd">        Method to use when averaging periodograms. Defaults to ‘mean’ can also be ‘median’.</span>
-<span class="sd">    ch_names : np.ndarray | None, optional</span>
-<span class="sd">        Channel names associated with the data, if available. Default is None.</span>
-<span class="sd">    win_func : Callable, optional</span>
-<span class="sd">        Window function to be used in Welch&#39;s method. Default is `dsp.windows.hann`.</span>
+<span class="sd">        Lower and upper frequency bounds of the returned spectra, in Hz.</span>
+<span class="sd">        The requested range must be compatible with the sampling frequency,</span>
+<span class="sd">        resampling factors, and specified filter settings.</span>
+<span class="sd">    nperseg : int | None, optional</span>
+<span class="sd">        Number of samples per segment used for Welch&#39;s spectral estimation.</span>
+<span class="sd">        If None, the segment length is set to the length of the shortest</span>
+<span class="sd">        resampled signal. Explicitly specified values must not exceed</span>
+<span class="sd">        this length.</span>
+<span class="sd">    noverlap : int | None, optional</span>
+<span class="sd">        Number of samples overlapping between consecutive Welch segments.</span>
+<span class="sd">        If None, half of `nperseg` is used.</span>
+<span class="sd">    nfft : int | None, optional</span>
+<span class="sd">        Number of FFT points used for spectral estimation. If None,</span>
+<span class="sd">        `nperseg` is used. Values larger than `nperseg` provide</span>
+<span class="sd">        zero-padding.</span>
+<span class="sd">    detrend : str | Callable | Literal[False], default &#39;constant&#39;</span>
+<span class="sd">        Detrending applied to each segment before spectral estimation.</span>
+<span class="sd">        A string specifies the detrending method, a callable defines</span>
+<span class="sd">        a custom detrending function, and False disables detrending.</span>
+<span class="sd">    scaling : {&#39;density&#39;, &#39;spectrum&#39;}, default &#39;density&#39;</span>
+<span class="sd">        Scaling of the spectral estimates. &#39;density&#39; returns power</span>
+<span class="sd">        spectral density (power per Hz), whereas &#39;spectrum&#39; returns</span>
+<span class="sd">        power spectrum values.</span>
+<span class="sd">    average : {&#39;mean&#39;, &#39;median&#39;}, default &#39;mean&#39;</span>
+<span class="sd">        Method used to average Welch periodograms across segments.</span>
+<span class="sd">    win_func : Callable, default scipy.signal.windows.hann</span>
+<span class="sd">        Window function used for spectral estimation. DPSS windows</span>
+<span class="sd">        can be selected for multitaper estimation.</span>
 <span class="sd">    win_func_kwargs : dict | None, optional</span>
-<span class="sd">        Additional keyword arguments for the window function. Default is None.</span>
-<span class="sd">    dpss_settings_time_bandwidth : float, optional</span>
-<span class="sd">        Time-bandwidth product for the DPSS windows if used. Default is 2.0.</span>
-<span class="sd">    dpss_settings_low_bias : bool, optional</span>
-<span class="sd">        Keep only tapers with eigenvalues &gt; 0.9. Default is True.</span>
-<span class="sd">    dpss_eigenvalue_weighting : bool, optional</span>
-<span class="sd">        Whether or not to apply eigenvalue weighting in DPSS. If True, spectral estimates weighted by</span>
-<span class="sd">        the concentration ratio of their respective tapers before combining. Default is True.</span>
-<span class="sd">    filter_settings : tuple[float | None, float | None], optional</span>
-<span class="sd">        Cutoff frequencies for highpass and lowpass filtering to avoid artifacts in the evaluated frequency range.</span>
-<span class="sd">        Default is (None, None).</span>
-<span class="sd">    hset_info : tuple[float, float, float], optional</span>
-<span class="sd">        Tuple specifying the range of the resampling factors as (min, max, step). Default is (1.05, 2.0, 0.05).</span>
-<span class="sd">    hset_accuracy : int, optional</span>
-<span class="sd">        Decimal precision for the resampling factors. Default is 4.</span>
+<span class="sd">        Additional keyword arguments passed to the window function.</span>
+<span class="sd">    dpss_settings_time_bandwidth : float, default 2.0</span>
+<span class="sd">        Time-bandwidth product used when DPSS windows are selected.</span>
+<span class="sd">    dpss_settings_low_bias : bool, default True</span>
+<span class="sd">        Whether to retain only DPSS tapers with spectral concentration</span>
+<span class="sd">        ratios greater than 0.9.</span>
+<span class="sd">    dpss_eigenvalue_weighting : bool, default True</span>
+<span class="sd">        Whether to weight the spectral estimates of individual DPSS</span>
+<span class="sd">        tapers by their spectral concentration ratios.</span>
+<span class="sd">    ch_names : np.ndarray | None, optional</span>
+<span class="sd">        Channel names corresponding to the input data.</span>
+<span class="sd">    filter_settings : tuple[float | None, float | None], default (None, None)</span>
+<span class="sd">        High-pass and low-pass filter cutoff frequencies of the input</span>
+<span class="sd">        data, in Hz. Used to verify that the frequency range required</span>
+<span class="sd">        for IRASA is compatible with the signal&#39;s passband. No filtering</span>
+<span class="sd">        is performed by this function.</span>
+<span class="sd">    hset_info : tuple[float, float, float], default (1.05, 2.0, 0.05)</span>
+<span class="sd">        Minimum, maximum, and step size of the resampling factors.</span>
+<span class="sd">        Factors are generated using `np.arange`, excluding the upper</span>
+<span class="sd">        bound and integer-valued factors.</span>
+<span class="sd">    hset_accuracy : int, default 4</span>
+<span class="sd">        Number of decimal places used to round the resampling factors.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    IrasaSpectrum</span>
-<span class="sd">        An object containing the following attributes:</span>
-<span class="sd">            - freqs: np.ndarray</span>
-<span class="sd">                Frequencies corresponding to the computed spectra.</span>
-<span class="sd">            - raw_spectrum: np.ndarray</span>
-<span class="sd">                The raw power spectrum.</span>
-<span class="sd">            - aperiodic: np.ndarray</span>
-<span class="sd">                The aperiodic (fractal) component of the spectrum.</span>
-<span class="sd">            - periodic: np.ndarray</span>
-<span class="sd">                The periodic (oscillatory) component of the spectrum.</span>
-<span class="sd">            - ch_names: np.ndarray</span>
-<span class="sd">                Channel names if provided.</span>
+<span class="sd">        Object containing the following attributes:</span>
+
+<span class="sd">        - `freqs`: Frequency values of the returned spectra, in Hz.</span>
+<span class="sd">        - `raw_spectrum`: Original power spectrum, with shape</span>
+<span class="sd">        (n_channels, n_freqs).</span>
+<span class="sd">        - `aperiodic`: IRASA-estimated aperiodic component, with shape</span>
+<span class="sd">        (n_channels, n_freqs).</span>
+<span class="sd">        - `periodic`: Periodic component, with shape</span>
+<span class="sd">        (n_channels, n_freqs).</span>
+<span class="sd">        - `ch_names`: Channel names, if provided.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    This function provides fine-grained control over the IRASA parameters. For users working with MNE-Python,</span>
-<span class="sd">    the `irasa_raw` and `irasa_epochs` functions from `pyrasa.irasa_mne` are recommended, as they handle</span>
-<span class="sd">    additional preprocessing steps.</span>
+<span class="sd">    The periodic component is calculated as the difference between the</span>
+<span class="sd">    original and aperiodic spectra and can therefore contain negative values.</span>
+
+<span class="sd">    The returned spectra are restricted to the frequency bins within `band`.</span>
+
+<span class="sd">    For MNE-Python objects, the `irasa_raw` and `irasa_epochs` functions</span>
+<span class="sd">    provide convenient interfaces that extract measurement information</span>
+<span class="sd">    and return MNE-compatible spectral objects.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    irasa_sprint</span>
+<span class="sd">    pyrasa.irasa_mne.irasa_raw</span>
+<span class="sd">    pyrasa.irasa_mne.irasa_epochs</span>
 
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
-<span class="sd">    Wen, H., &amp; Liu, Z. (2016). Separating Fractal and Oscillatory Components in the Power Spectrum</span>
-<span class="sd">    of Neurophysiological Signal. Brain Topography, 29(1), 13–26. https://doi.org/10.1007/s10548-015-0448-0</span>
+<span class="sd">    Wen, H., &amp; Liu, Z. (2016). Separating Fractal and Oscillatory Components</span>
+<span class="sd">    in the Power Spectrum of Neurophysiological Signal.</span>
+<span class="sd">    Brain Topography, 29(1), 13–26.</span>
+<span class="sd">    https://doi.org/10.1007/s10548-015-0448-0</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="c1"># set parameters</span>
@@ -504,6 +538,12 @@
     <span class="n">hset</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="o">*</span><span class="n">hset_info</span><span class="p">),</span> <span class="n">hset_accuracy</span><span class="p">)</span>
     <span class="n">hset</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">h</span> <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="n">hset</span> <span class="k">if</span> <span class="n">h</span> <span class="o">%</span> <span class="mi">1</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># filter integers</span>
 
+    <span class="n">min_samples</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">hset</span><span class="o">.</span><span class="n">max</span><span class="p">()))</span>
+
+    <span class="k">if</span> <span class="n">nperseg</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">nperseg</span> <span class="o">=</span> <span class="n">min_samples</span>
+    <span class="k">elif</span> <span class="n">nperseg</span> <span class="o">&gt;</span> <span class="n">min_samples</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;nperseg exceeds the length of the shortest resampled signal.&#39;</span><span class="p">)</span>
     <span class="n">win_kwargs</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;win_func&#39;</span><span class="p">:</span> <span class="n">win_func</span><span class="p">,</span> <span class="s1">&#39;win_func_kwargs&#39;</span><span class="p">:</span> <span class="n">win_func_kwargs</span><span class="p">}</span>
     <span class="n">dpss_settings</span> <span class="o">=</span> <span class="p">{</span>
         <span class="s1">&#39;time_bandwidth&#39;</span><span class="p">:</span> <span class="n">dpss_settings_time_bandwidth</span><span class="p">,</span>
@@ -579,74 +619,83 @@
     <span class="n">hset_accuracy</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IrasaTfSpectrum</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Computes time-resolved aperiodic and periodic components of the power spectrum from a time series</span>
-<span class="sd">    using the Irregular Resampling Auto-Spectral Analysis (IRASA) algorithm.</span>
+<span class="sd">    Compute time-resolved aperiodic and periodic spectra using IRASA.</span>
 
-<span class="sd">    This implementation extends the core IRASA method into the time-frequency domain, enabling the</span>
-<span class="sd">    decomposition of power spectra into fractal (aperiodic) and oscillatory (periodic) components</span>
-<span class="sd">    across time. This is particularly useful for studying non-stationary (neural) signals where spectral</span>
-<span class="sd">    dynamics evolve rapidly (e.g., during cognitive tasks or state transitions).</span>
+<span class="sd">    Apply Irregular Resampling Auto-Spectral Analysis (IRASA; Wen &amp; Liu, 2016)</span>
+<span class="sd">    to decompose a time series into time-varying aperiodic (fractal) and</span>
+<span class="sd">    periodic (oscillatory) spectral components.</span>
 
-<span class="sd">    The IRASA algorithm operates by resampling the signal using non-integer factors (h and 1/h),</span>
-<span class="sd">    which causes narrowband oscillatory (periodic) peaks to shift in frequency, while leaving the</span>
-<span class="sd">    aperiodic structure largely unaffected. By averaging the resulting power spectra across resampling</span>
-<span class="sd">    pairs and computing the median across those averages, IRASA suppresses periodic components and</span>
-<span class="sd">    isolates the aperiodic spectrum. Subtracting the aperiodic spectrum from the original spectrum</span>
-<span class="sd">    recovers the periodic spectrum.</span>
+<span class="sd">    Unlike `irasa`, which estimates a power spectrum across a recording,</span>
+<span class="sd">    this function uses short-time Fourier transforms (STFTs) to obtain</span>
+<span class="sd">    time-frequency representations of the signal. IRASA is then applied</span>
+<span class="sd">    to separate the aperiodic and periodic components at each time point.</span>
 
-<span class="sd">    In this time-resolved variant, IRASA is applied to overlapping short-time windows.</span>
-<span class="sd">    This allows the algorithm to produce a full time-frequency representation of both the aperiodic</span>
-<span class="sd">    and periodic components, providing information in how they both change over time.</span>
+<span class="sd">    For each non-integer resampling factor (h), the geometric mean of</span>
+<span class="sd">    the upsampled and downsampled spectrograms is calculated. The median</span>
+<span class="sd">    across resampling factors estimates the aperiodic spectrogram, which</span>
+<span class="sd">    is subtracted from the original spectrogram to obtain the periodic</span>
+<span class="sd">    component.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    data : np.ndarray</span>
-<span class="sd">        Time series data, where the shape is expected to be either (Samples,) or (Channels, Samples).</span>
+<span class="sd">    data : np.ndarray, shape (n_samples,) or (n_channels, n_samples)</span>
+<span class="sd">        Time-series data to decompose. One-dimensional input is treated</span>
+<span class="sd">        as a single-channel signal.</span>
 <span class="sd">    fs : int</span>
-<span class="sd">        Sampling frequency of the data in Hz.</span>
+<span class="sd">        Sampling frequency of the data, in Hz.</span>
 <span class="sd">    ch_names : np.ndarray | None, optional</span>
-<span class="sd">        Channel names associated with the data, if available. Default is None.</span>
-<span class="sd">    band : tuple[float, float], optional</span>
-<span class="sd">        The frequency range (lower and upper bounds in Hz) over which to compute the spectra. Default is (1.0, 100.0).</span>
-<span class="sd">    win_duration : float, optional</span>
-<span class="sd">        Duration of the window in seconds used for the short-time Fourier transforms (STFTs). Default is 0.4 seconds.</span>
-<span class="sd">    overlap_fraction : int, optional</span>
-<span class="sd">        The overlap between the STFT sliding windows as fraction. Default is .99 of the windows.</span>
-<span class="sd">    win_func : Callable, optional</span>
-<span class="sd">        Window function to be used in computing the time frequency spectrum. Default is `dsp.windows.hann`.</span>
+<span class="sd">        Channel names corresponding to the input data.</span>
+<span class="sd">    band : tuple[float, float], default (1.0, 100.0)</span>
+<span class="sd">        Lower and upper frequency bounds of the returned spectrograms,</span>
+<span class="sd">        in Hz. Frequencies at or below the Rayleigh frequency</span>
+<span class="sd">        (1 / win_duration) are additionally excluded.</span>
+<span class="sd">    win_duration : float, default 0.4</span>
+<span class="sd">        Duration of each STFT analysis window, in seconds.</span>
+<span class="sd">    overlap_fraction : float, default 0.90</span>
+<span class="sd">        Fraction of overlap between consecutive STFT windows.</span>
+<span class="sd">        The nominal hop size in samples is calculated as</span>
+<span class="sd">        `int((1 - overlap_fraction) * win_duration * fs)`.</span>
+<span class="sd">        The overlap must allow a valid, positive hop size.</span>
+<span class="sd">    win_func : Callable, default scipy.signal.windows.hann</span>
+<span class="sd">        Window function used for time-frequency estimation. DPSS</span>
+<span class="sd">        windows can be selected for multitaper estimation.</span>
 <span class="sd">    win_func_kwargs : dict | None, optional</span>
-<span class="sd">        Additional keyword arguments for the window function. Default is None.</span>
-<span class="sd">    dpss_settings_time_bandwidth : float, optional</span>
-<span class="sd">        Time-bandwidth product for the DPSS windows if used. Default is 2.0.</span>
-<span class="sd">    dpss_settings_low_bias : bool, optional</span>
-<span class="sd">        Keep only tapers with eigenvalues &gt; 0.9. Default is True.</span>
-<span class="sd">    dpss_eigenvalue_weighting : bool, optional</span>
-<span class="sd">        Whether or not to apply eigenvalue weighting in DPSS. If True, spectral estimates weighted by</span>
-<span class="sd">        the concentration ratio of their respective tapers before combining. Default is True.</span>
-<span class="sd">    filter_settings : tuple[float | None, float | None], optional</span>
-<span class="sd">        Cutoff frequencies for highpass and lowpass filtering to avoid artifacts in the evaluated frequency range.</span>
-<span class="sd">        Default is (None, None).</span>
-<span class="sd">    hset_info : tuple[float, float, float], optional</span>
-<span class="sd">        Tuple specifying the range of the resampling factors as (min, max, step). Default is (1.05, 2.0, 0.05).</span>
-<span class="sd">    hset_accuracy : int, optional</span>
-<span class="sd">        Decimal precision for the resampling factors. Default is 4.</span>
+<span class="sd">        Additional keyword arguments passed to the window function.</span>
+<span class="sd">    dpss_settings_time_bandwidth : float, default 2.0</span>
+<span class="sd">        Time-bandwidth product used when DPSS windows are selected.</span>
+<span class="sd">    dpss_settings_low_bias : bool, default True</span>
+<span class="sd">        Whether to retain only DPSS tapers with spectral concentration</span>
+<span class="sd">        ratios greater than 0.9.</span>
+<span class="sd">    dpss_eigenvalue_weighting : bool, default True</span>
+<span class="sd">        Whether to weight the spectral estimates of individual DPSS</span>
+<span class="sd">        tapers by their spectral concentration ratios.</span>
+<span class="sd">    filter_settings : tuple[float | None, float | None], default (None, None)</span>
+<span class="sd">        High-pass and low-pass filter cutoff frequencies of the input</span>
+<span class="sd">        data, in Hz. Used to verify that the frequency range required</span>
+<span class="sd">        for IRASA is compatible with the signal&#39;s passband. No filtering</span>
+<span class="sd">        is performed by this function.</span>
+<span class="sd">    hset_info : tuple[float, float, float], default (1.05, 2.0, 0.05)</span>
+<span class="sd">        Minimum, maximum, and step size of the resampling factors.</span>
+<span class="sd">        Factors are generated using `np.arange`, excluding the upper</span>
+<span class="sd">        bound and integer-valued factors.</span>
+<span class="sd">    hset_accuracy : int, default 4</span>
+<span class="sd">        Number of decimal places used to round the resampling factors.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    IrasaTfSpectrum</span>
-<span class="sd">        An object containing the following attributes:</span>
-<span class="sd">            - freqs: np.ndarray</span>
-<span class="sd">                Frequencies corresponding to the computed spectra.</span>
-<span class="sd">            - time: np.ndarray</span>
-<span class="sd">                Time bins in seconds associated with the (a-)periodic spectra.</span>
-<span class="sd">            - raw_spectrum: np.ndarray</span>
-<span class="sd">                The raw time-frequency power spectrum.</span>
-<span class="sd">            - aperiodic: np.ndarray</span>
-<span class="sd">                The aperiodic (fractal) component of the spectrum.</span>
-<span class="sd">            - periodic: np.ndarray</span>
-<span class="sd">                The periodic (oscillatory) component of the spectrum.</span>
-<span class="sd">            - ch_names: np.ndarray</span>
-<span class="sd">                Channel names if provided.</span>
+<span class="sd">        Object containing the following attributes:</span>
+
+<span class="sd">        - `freqs`: Frequency values of the returned spectrograms, in Hz.</span>
+<span class="sd">        - `time`: Time points corresponding to the STFT window centers,</span>
+<span class="sd">        in seconds.</span>
+<span class="sd">        - `raw_spectrum`: Original time-frequency power spectrum, with</span>
+<span class="sd">        shape (n_channels, n_freqs, n_times).</span>
+<span class="sd">        - `aperiodic`: IRASA-estimated aperiodic spectrogram, with</span>
+<span class="sd">        shape (n_channels, n_freqs, n_times).</span>
+<span class="sd">        - `periodic`: Periodic spectrogram, with shape</span>
+<span class="sd">        (n_channels, n_freqs, n_times).</span>
+<span class="sd">        - `ch_names`: Channel names, if provided.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -654,10 +703,16 @@
 <span class="sd">    of the periodic and aperiodic components of the signal. The STFT is computed for each time window, and IRASA</span>
 <span class="sd">    is applied to separate the spectral components.</span>
 
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    irasa</span>
+
 <span class="sd">    References</span>
 <span class="sd">    ----------</span>
-<span class="sd">    Wen, H., &amp; Liu, Z. (2016). Separating Fractal and Oscillatory Components in the Power Spectrum of</span>
-<span class="sd">    Neurophysiological Signal. Brain Topography, 29(1), 13–26. https://doi.org/10.1007/s10548-015-0448-0</span>
+<span class="sd">    Wen, H., &amp; Liu, Z. (2016). Separating Fractal and Oscillatory Components</span>
+<span class="sd">    in the Power Spectrum of Neurophysiological Signal.</span>
+<span class="sd">    Brain Topography, 29(1), 13–26.</span>
+<span class="sd">    https://doi.org/10.1007/s10548-015-0448-0</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="c1"># set parameters</span>

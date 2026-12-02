@@ -392,10 +392,10 @@
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="_autoexamples/pyrasa.irasa.irasa.html#pyrasa.irasa.irasa" title="pyrasa.irasa.irasa"><code class="xref py py-obj docutils literal notranslate"><span class="pre">irasa</span></code></a>(data, fs, band[, nperseg, noverlap, ...])</p></td>
-<td><p>Computes the aperiodic and periodic components of the power spectrum from a time series using the Irregular Resampling Autocorrelation (IRASA) algorithm.</p></td>
+<td><p>Decompose the power spectrum into aperiodic and periodic components using IRASA.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="_autoexamples/pyrasa.irasa.irasa_sprint.html#pyrasa.irasa.irasa_sprint" title="pyrasa.irasa.irasa_sprint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">irasa_sprint</span></code></a>(data, fs[, ch_names, band, ...])</p></td>
-<td><p>Computes time-resolved aperiodic and periodic components of the power spectrum from a time series using the Irregular Resampling Auto-Spectral Analysis (IRASA) algorithm.</p></td>
+<td><p>Compute time-resolved aperiodic and periodic spectra using IRASA.</p></td>
 </tr>
 </tbody>
 </table>
@@ -424,10 +424,10 @@
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="_autoexamples/pyrasa.utils.aperiodic_utils.compute_aperiodic_model.html#pyrasa.utils.aperiodic_utils.compute_aperiodic_model" title="pyrasa.utils.aperiodic_utils.compute_aperiodic_model"><code class="xref py py-obj docutils literal notranslate"><span class="pre">compute_aperiodic_model</span></code></a>(aperiodic_spectrum, ...)</p></td>
-<td><p>Computes aperiodic parameters from the aperiodic spectrum using scipy's curve fitting function.</p></td>
+<td><p>Fit a parametric model to the aperiodic component of a power spectrum.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="_autoexamples/pyrasa.utils.aperiodic_utils.compute_aperiodic_model_sprint.html#pyrasa.utils.aperiodic_utils.compute_aperiodic_model_sprint" title="pyrasa.utils.aperiodic_utils.compute_aperiodic_model_sprint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">compute_aperiodic_model_sprint</span></code></a>(...[, ...])</p></td>
-<td><p>Extracts aperiodic parameters from the aperiodic spectrogram using scipy's curve fitting function.</p></td>
+<td><p>Fit parametric aperiodic models to a time-resolved power spectrum.</p></td>
 </tr>
 </tbody>
 </table>
@@ -440,13 +440,13 @@
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="_autoexamples/pyrasa.utils.fit_funcs.AbstractFitFun.html#pyrasa.utils.fit_funcs.AbstractFitFun" title="pyrasa.utils.fit_funcs.AbstractFitFun"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AbstractFitFun</span></code></a>(freq, aperiodic_spectrum, ...)</p></td>
-<td><p>Abstract base class for fitting functions used to model aperiodic spectra.</p></td>
+<td><p>Abstract base class for fitting parametric models to aperiodic spectra.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="_autoexamples/pyrasa.utils.fit_funcs.FixedFitFun.html#pyrasa.utils.fit_funcs.FixedFitFun" title="pyrasa.utils.fit_funcs.FixedFitFun"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FixedFitFun</span></code></a>(freq, aperiodic_spectrum, ...)</p></td>
-<td><p>A model for fitting aperiodic activity in power spectra.</p></td>
+<td><p>Fit an aperiodic power-law model without a spectral knee.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="_autoexamples/pyrasa.utils.fit_funcs.KneeFitFun.html#pyrasa.utils.fit_funcs.KneeFitFun" title="pyrasa.utils.fit_funcs.KneeFitFun"><code class="xref py py-obj docutils literal notranslate"><span class="pre">KneeFitFun</span></code></a>(freq, aperiodic_spectrum, ...)</p></td>
-<td><p>A model for fitting aperiodic activity in power spectra with a spectral knee.</p></td>
+<td><p>Fit an aperiodic power-law model with a spectral knee.</p></td>
 </tr>
 </tbody>
 </table>
@@ -458,7 +458,7 @@
 <p id="module-pyrasa.utils.peak_utils">Utilities for extracting peak parameters.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="_autoexamples/pyrasa.utils.peak_utils.get_peak_params.html#pyrasa.utils.peak_utils.get_peak_params" title="pyrasa.utils.peak_utils.get_peak_params"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_peak_params</span></code></a>(periodic_spectrum, freqs[, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="_autoexamples/pyrasa.utils.peak_utils.get_peak_params.html#pyrasa.utils.peak_utils.get_peak_params" title="pyrasa.utils.peak_utils.get_peak_params"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_peak_params</span></code></a>(periodic_spectrum, freqs, ...)</p></td>
 <td><p>Extracts peak parameters from the periodic spectrum obtained via IRASA.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="_autoexamples/pyrasa.utils.peak_utils.get_peak_params_sprint.html#pyrasa.utils.peak_utils.get_peak_params_sprint" title="pyrasa.utils.peak_utils.get_peak_params_sprint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_peak_params_sprint</span></code></a>(periodic_spectrum, ...)</p></td>

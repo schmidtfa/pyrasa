@@ -410,6 +410,8 @@
 <span class="sd">        - &#39;r_squared&#39;: R-squared value</span>
 <span class="sd">        - &#39;BIC&#39;: Bayesian Information Criterion</span>
 <span class="sd">        - &#39;AIC&#39;: Akaike Information Criterion</span>
+<span class="sd">        - &#39;lnwBIC&#39;: logarithmically sample-size-weighted Bayesian Information Criterion</span>
+<span class="sd">        - &#39;lnwAIC&#39;: logarithmically sample-size-weighted Akaike Information Criterion</span>
 <span class="sd">        - &#39;fit_type&#39;: The type of fit/model used (provided as input)</span>
 
 <span class="sd">    Notes</span>
@@ -431,23 +433,31 @@
     <span class="c1"># https://robjhyndman.com/hyndsight/lm_aic.html</span>
     <span class="c1"># c is in practice sometimes dropped. Only relevant when comparing models with different n</span>
     <span class="c1"># c = n + n * np.log(2 * np.pi)</span>
-    <span class="c1"># aic = 2 * k + n * np.log(mse) + c #real</span>
-    <span class="n">aic</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">k</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">mse</span><span class="p">)</span>  <span class="c1"># + c</span>
+    <span class="n">aic</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">k</span> <span class="o">+</span> <span class="n">n</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">mse</span><span class="p">)</span>  <span class="c1"># + c #real</span>
+    <span class="n">aic_log_n</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">k</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span>
+        <span class="n">mse</span>
+    <span class="p">)</span>  <span class="c1"># works better in simulations than the actual aic in detecting a needed knee model</span>
+
     <span class="c1"># aic = 2 * k + n * mse</span>
     <span class="c1"># according to Sclove 1987 only difference between BIC and AIC</span>
     <span class="c1"># is that BIC uses log(n) * k instead of 2 * k</span>
-    <span class="c1"># bic = np.log(n) * k + n * np.log(mse) + c #real</span>
-    <span class="n">bic</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">*</span> <span class="n">k</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">mse</span><span class="p">)</span>  <span class="c1"># + c</span>
+    <span class="n">bic</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">*</span> <span class="n">k</span> <span class="o">+</span> <span class="n">n</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">mse</span><span class="p">)</span>  <span class="c1"># + c #real</span>
+    <span class="n">bic_log_n</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">*</span> <span class="n">k</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span>
+        <span class="n">mse</span>
+    <span class="p">)</span>  <span class="c1">## works better in simulations than the actual bic in detecting a needed knee model</span>
     <span class="c1"># bic = np.log(n) * k + n * mse</span>
     <span class="c1"># Sclove 1987 also hints at sample size adjusted bic</span>
-    <span class="n">an</span> <span class="o">=</span> <span class="p">(</span><span class="n">n</span> <span class="o">+</span> <span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="mi">24</span>  <span class="c1"># defined in Rissanen 1978 based on minimum-bit representation of a signal</span>
+    <span class="c1"># an = (n + 2) / 24  # defined in Rissanen 1978 based on minimum-bit representation of a signal</span>
     <span class="c1"># abic -&gt; https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7299313/</span>
-    <span class="n">abic</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">an</span><span class="p">)</span> <span class="o">*</span> <span class="n">k</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">mse</span><span class="p">)</span>
+    <span class="c1"># abic = np.log(an) * k + np.log(n) * np.log(mse)</span>
 
     <span class="n">r2</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="p">(</span><span class="n">ss_res</span> <span class="o">/</span> <span class="n">ss_tot</span><span class="p">)</span>
     <span class="n">r2_adj</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="p">(((</span><span class="mi">1</span> <span class="o">-</span> <span class="n">r2</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
 
-    <span class="n">gof</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">&#39;mse&#39;</span><span class="p">:</span> <span class="n">mse</span><span class="p">,</span> <span class="s1">&#39;R2&#39;</span><span class="p">:</span> <span class="n">r2</span><span class="p">,</span> <span class="s1">&#39;R2_adj.&#39;</span><span class="p">:</span> <span class="n">r2_adj</span><span class="p">,</span> <span class="s1">&#39;BIC&#39;</span><span class="p">:</span> <span class="n">bic</span><span class="p">,</span> <span class="s1">&#39;BIC_adj.&#39;</span><span class="p">:</span> <span class="n">abic</span><span class="p">,</span> <span class="s1">&#39;AIC&#39;</span><span class="p">:</span> <span class="n">aic</span><span class="p">},</span> <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">gof</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="p">{</span><span class="s1">&#39;mse&#39;</span><span class="p">:</span> <span class="n">mse</span><span class="p">,</span> <span class="s1">&#39;R2&#39;</span><span class="p">:</span> <span class="n">r2</span><span class="p">,</span> <span class="s1">&#39;R2_adj.&#39;</span><span class="p">:</span> <span class="n">r2_adj</span><span class="p">,</span> <span class="s1">&#39;BIC&#39;</span><span class="p">:</span> <span class="n">bic</span><span class="p">,</span> <span class="s1">&#39;lnwBIC&#39;</span><span class="p">:</span> <span class="n">bic_log_n</span><span class="p">,</span> <span class="s1">&#39;AIC&#39;</span><span class="p">:</span> <span class="n">aic</span><span class="p">,</span> <span class="s1">&#39;lnwAIC&#39;</span><span class="p">:</span> <span class="n">aic_log_n</span><span class="p">},</span>
+        <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+    <span class="p">)</span>
     <span class="n">gof</span><span class="p">[</span><span class="s1">&#39;fit_type&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">fit_type</span>
     <span class="k">return</span> <span class="n">gof</span>
 
@@ -457,54 +467,54 @@
 <span class="nd">@define</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">AbstractFitFun</span><span class="p">(</span><span class="n">abc</span><span class="o">.</span><span class="n">ABC</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    Abstract base class for fitting functions used to model aperiodic spectra.</span>
+<span class="sd">    Abstract base class for fitting parametric models to aperiodic spectra.</span>
 
-<span class="sd">    This class provides a framework for defining and fitting models to aperiodic spectra.</span>
-<span class="sd">    It handles common functionality required for fitting a model, such as scaling and goodness-of-fit</span>
-<span class="sd">    computation. Subclasses should implement the `func` method to define the specific fitting function</span>
-<span class="sd">    used for curve fitting.</span>
+<span class="sd">    Provides a framework for fitting aperiodic spectral models using</span>
+<span class="sd">    `scipy.optimize.curve_fit`, including optional logarithmic</span>
+<span class="sd">    transformations, parameter scaling, and goodness-of-fit evaluation.</span>
+
+<span class="sd">    Subclasses must implement `func` to define the mathematical model.</span>
+<span class="sd">    Additional methods can be overridden to customize fitting parameters,</span>
+<span class="sd">    include derived model parameters, or handle power scaling.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    freq : np.ndarray, shape (n_freqs,)</span>
+<span class="sd">        Frequency values corresponding to the aperiodic spectrum, in Hz.</span>
+<span class="sd">    aperiodic_spectrum : np.ndarray, shape (n_freqs,)</span>
+<span class="sd">        Aperiodic power spectral values to fit.</span>
+<span class="sd">    scale_factor : int | float</span>
+<span class="sd">        Factor by which the original power values were multiplied before</span>
+<span class="sd">        fitting. Used to restore model predictions and, where implemented,</span>
+<span class="sd">        fitted parameters to the original power scale.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
-<span class="sd">    freq : np.ndarray</span>
-<span class="sd">        The frequency values associated with the aperiodic spectrum data.</span>
-<span class="sd">    aperiodic_spectrum : np.ndarray</span>
-<span class="sd">        The aperiodic spectrum data to which the model will be fit.</span>
-<span class="sd">    scale_factor : int | float</span>
-<span class="sd">        A scaling factor used to adjust the fit results.</span>
 <span class="sd">    label : ClassVar[str]</span>
-<span class="sd">        A label to identify the type of fit or model used. Default is &#39;custom&#39;.</span>
+<span class="sd">        Label identifying the fitting model. Default is &#39;custom&#39;.</span>
 <span class="sd">    log10_aperiodic : ClassVar[bool]</span>
-<span class="sd">        If True, the aperiodic spectrum values will be transformed using log10. Default is False.</span>
+<span class="sd">        Whether to log10-transform the aperiodic power values before</span>
+<span class="sd">        fitting. Default is False.</span>
 <span class="sd">    log10_freq : ClassVar[bool]</span>
-<span class="sd">        If True, the frequency values will be transformed using log10. Default is False.</span>
-
-<span class="sd">    Methods</span>
-<span class="sd">    -------</span>
-<span class="sd">    __attrs_post_init__()</span>
-<span class="sd">        Post-initialization method to apply log10 transformations if specified.</span>
-<span class="sd">    func(x: np.ndarray, *args: float) -&gt; np.ndarray</span>
-<span class="sd">        Abstract method to define the model function. Must be implemented by subclasses</span>
-<span class="sd">        and should be applicable to scipy.optimize.curve_fit.</span>
-<span class="sd">    curve_kwargs() -&gt; dict[str, Any]</span>
-<span class="sd">        Returns keyword arguments for the curve fitting process.</span>
-<span class="sd">    add_infos_to_df(df_params: pd.DataFrame) -&gt; pd.DataFrame</span>
-<span class="sd">        Method to add additional information to the parameters DataFrame. Can be overridden by subclasses.</span>
-<span class="sd">    handle_scaling(df_params: pd.DataFrame, scale_factor: float) -&gt; pd.DataFrame</span>
-<span class="sd">        Adjusts the parameters DataFrame based on the scaling factor. Can be overridden by subclasses.</span>
-<span class="sd">    fit_func() -&gt; tuple[pd.DataFrame, pd.DataFrame]</span>
-<span class="sd">        Fits the model to the data and returns DataFrames containing the model parameters and goodness-of-fit metrics.</span>
+<span class="sd">        Whether to log10-transform the frequency values before fitting.</span>
+<span class="sd">        Default is False.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    - Subclasses must implement the `func` method to define the model&#39;s functional form.</span>
-<span class="sd">    - The `curve_kwargs` method can be overridden to customize curve fitting options.</span>
-<span class="sd">    - The `add_infos_to_df` and `handle_scaling` methods are intended to be overridden if additional</span>
-<span class="sd">      functionality or specific scaling behavior is required.</span>
+<span class="sd">    Subclasses must implement `func` to define the model evaluated by</span>
+<span class="sd">    `scipy.optimize.curve_fit`.</span>
 
-<span class="sd">    References</span>
-<span class="sd">    ----------</span>
-<span class="sd">    For details on goodness-of-fit metrics and their calculations, see the documentation for `_get_gof`.</span>
+<span class="sd">    The `curve_kwargs` property can be overridden to configure the</span>
+<span class="sd">    optimization procedure. The `add_infos_to_df` method can be overridden</span>
+<span class="sd">    to include derived model parameters in the results.</span>
+
+<span class="sd">    When `scale_factor` differs from 1, subclasses must implement</span>
+<span class="sd">    `handle_scaling` to adjust the fitted parameters. Otherwise, a</span>
+<span class="sd">    `NotImplementedError` is raised.</span>
+
+<span class="sd">    Goodness-of-fit metrics are calculated using the spectral values</span>
+<span class="sd">    in the representation used for fitting, which may be logarithmically</span>
+<span class="sd">    transformed.</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="n">freq</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
@@ -514,22 +524,16 @@
     <span class="n">log10_aperiodic</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
     <span class="n">log10_freq</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
 
-<div class="viewcode-block" id="AbstractFitFun.__attrs_post_init__">
-<a class="viewcode-back" href="../../../_autoexamples/pyrasa.utils.fit_funcs.AbstractFitFun.html#pyrasa.utils.fit_funcs.AbstractFitFun.__attrs_post_init__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">__attrs_post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">log10_aperiodic</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">aperiodic_spectrum</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">aperiodic_spectrum</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">log10_freq</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">freq</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">freq</span><span class="p">)</span></div>
+            <span class="bp">self</span><span class="o">.</span><span class="n">freq</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">freq</span><span class="p">)</span>
 
-
-<div class="viewcode-block" id="AbstractFitFun.func">
-<a class="viewcode-back" href="../../../_autoexamples/pyrasa.utils.fit_funcs.AbstractFitFun.html#pyrasa.utils.fit_funcs.AbstractFitFun.func">[docs]</a>
     <span class="nd">@abc</span><span class="o">.</span><span class="n">abstractmethod</span>
     <span class="nd">@no_type_check</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">func</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-        <span class="k">pass</span></div>
-
+        <span class="k">pass</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">curve_kwargs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
@@ -540,25 +544,53 @@
             <span class="s1">&#39;gtol&#39;</span><span class="p">:</span> <span class="mf">1e-5</span><span class="p">,</span>
         <span class="p">}</span>
 
-<div class="viewcode-block" id="AbstractFitFun.add_infos_to_df">
-<a class="viewcode-back" href="../../../_autoexamples/pyrasa.utils.fit_funcs.AbstractFitFun.html#pyrasa.utils.fit_funcs.AbstractFitFun.add_infos_to_df">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">add_infos_to_df</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">df_params</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">df_params</span></div>
+        <span class="k">return</span> <span class="n">df_params</span>
 
-
-<div class="viewcode-block" id="AbstractFitFun.handle_scaling">
-<a class="viewcode-back" href="../../../_autoexamples/pyrasa.utils.fit_funcs.AbstractFitFun.html#pyrasa.utils.fit_funcs.AbstractFitFun.handle_scaling">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">handle_scaling</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">df_params</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">scale_factor</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
-        <span class="k">if</span> <span class="s1">&#39;Offset&#39;</span> <span class="ow">in</span> <span class="n">df_params</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
-            <span class="n">df_params</span><span class="p">[</span><span class="s1">&#39;Offset&#39;</span><span class="p">]</span> <span class="o">/=</span> <span class="n">scale_factor</span>
-        <span class="k">elif</span> <span class="n">scale_factor</span> <span class="o">!=</span> <span class="mf">1.0</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;Scale Factor not handled. You need to overwrite the handle_scaling method.&#39;</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">df_params</span></div>
+        <span class="k">if</span> <span class="n">scale_factor</span> <span class="o">==</span> <span class="mf">1.0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">df_params</span>
 
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
+            <span class="s1">&#39;Scaling is not implemented for this fitting function. &#39;</span>
+            <span class="s1">&#39;Please override handle_scaling() or disable scaling.&#39;</span>
+        <span class="p">)</span>
 
 <div class="viewcode-block" id="AbstractFitFun.fit_func">
 <a class="viewcode-back" href="../../../_autoexamples/pyrasa.utils.fit_funcs.AbstractFitFun.html#pyrasa.utils.fit_funcs.AbstractFitFun.fit_func">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">fit_func</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Fit the model and return parameters, goodness-of-fit metrics, and predictions.</span>
+
+<span class="sd">        Fit the model defined by `func` using `scipy.optimize.curve_fit`.</span>
+<span class="sd">        The parameter names are obtained from the signature of `func`.</span>
+
+<span class="sd">        Model predictions are transformed back to the original power and</span>
+<span class="sd">        frequency scales before being returned.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        df_params : pd.DataFrame</span>
+<span class="sd">            Fitted model parameters, including the `fit_type` column and</span>
+<span class="sd">            any additional parameters provided by `add_infos_to_df`.</span>
+<span class="sd">        df_gof : pd.DataFrame</span>
+<span class="sd">            Goodness-of-fit metrics, including mean squared error (`mse`),</span>
+<span class="sd">            R-squared (`R2`), adjusted R-squared (`R2_adj.`), AIC, BIC,</span>
+<span class="sd">            their logarithmically sample-size-weighted variants</span>
+<span class="sd">            (`lnwAIC`, `lnwBIC`), and `fit_type`.</span>
+<span class="sd">        df_pred : pd.DataFrame</span>
+<span class="sd">            Model predictions containing the columns `Frequency (Hz)`,</span>
+<span class="sd">            `aperiodic_model`, and `fit_type`.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        Goodness-of-fit metrics are computed before transforming model</span>
+<span class="sd">        predictions back to the original power scale. Consequently, their</span>
+<span class="sd">        values depend on the representation used for fitting.</span>
+
+<span class="sd">        The returned model predictions are adjusted for the specified</span>
+<span class="sd">        `scale_factor`.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="n">curve_kwargs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">curve_kwargs</span>
         <span class="n">p</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">curve_fit</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">func</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">freq</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">aperiodic_spectrum</span><span class="p">,</span> <span class="o">**</span><span class="n">curve_kwargs</span><span class="p">)</span>
 
@@ -577,6 +609,9 @@
             <span class="n">pred</span> <span class="o">=</span> <span class="mi">10</span><span class="o">**</span><span class="n">pred</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">log10_freq</span><span class="p">:</span>
             <span class="n">freq</span> <span class="o">=</span> <span class="mi">10</span><span class="o">**</span><span class="n">freq</span>
+
+        <span class="n">pred</span> <span class="o">/=</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factor</span>
+
         <span class="n">df_pred</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">&#39;Frequency (Hz)&#39;</span><span class="p">:</span> <span class="n">freq</span><span class="p">,</span> <span class="s1">&#39;aperiodic_model&#39;</span><span class="p">:</span> <span class="n">pred</span><span class="p">})</span>
         <span class="n">df_pred</span><span class="p">[</span><span class="s1">&#39;fit_type&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">label</span>
 
@@ -589,27 +624,42 @@
 <a class="viewcode-back" href="../../../_autoexamples/pyrasa.utils.fit_funcs.FixedFitFun.html#pyrasa.utils.fit_funcs.FixedFitFun">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">FixedFitFun</span><span class="p">(</span><span class="n">AbstractFitFun</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    A model for fitting aperiodic activity in power spectra.</span>
+<span class="sd">    Fit an aperiodic power-law model without a spectral knee.</span>
 
-<span class="sd">    The `FixedFitFun` class extends `AbstractFitFun` to model aperiodic activity in power spectra</span>
-<span class="sd">    using a fixed function that does not include a spectral knee. This model is suitable for</span>
-<span class="sd">    cases where the aperiodic component of the spectrum follows a consistent slope across</span>
-<span class="sd">    the entire frequency range.</span>
+<span class="sd">    This class extends `AbstractFitFun` to model the aperiodic spectrum</span>
+<span class="sd">    using a fixed power-law relationship.</span>
+
+<span class="sd">    The model is defined as:</span>
+
+<span class="sd">        log10(P(f)) = Offset - Exponent * log10(f)</span>
+
+<span class="sd">    where P(f) is the aperiodic power at frequency f, `Offset` is the</span>
+<span class="sd">    log10 power at 1 Hz, and `Exponent` describes the power-law decay.</span>
+
+<span class="sd">    The model is fitted to log10-transformed power values using</span>
+<span class="sd">    nonlinear least-squares optimization. Initial parameter estimates</span>
+<span class="sd">    are obtained from linear regression in log-log space.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    label : str</span>
-<span class="sd">        A label to identify this fitting model. Default is &#39;fixed&#39;.</span>
+<span class="sd">        Model identifier, set to &#39;fixed&#39;.</span>
 <span class="sd">    log10_aperiodic : bool</span>
-<span class="sd">        Indicates whether to log-transform the aperiodic spectrum. Default is True.</span>
+<span class="sd">        Whether to log10-transform the aperiodic power values.</span>
+<span class="sd">        Set to True.</span>
 
-<span class="sd">    Methods</span>
-<span class="sd">    -------</span>
-<span class="sd">    func(x: np.ndarray, Offset: float, Exponent: float) -&gt; np.ndarray</span>
-<span class="sd">        Defines the model function for aperiodic activity without a spectral knee.</span>
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The model assumes a constant exponent across the fitted frequency</span>
+<span class="sd">    range and does not account for a spectral knee.</span>
 
-<span class="sd">    curve_kwargs() -&gt; dict[str, Any]</span>
-<span class="sd">        Generates initial guess parameters and other keyword arguments for curve fitting.</span>
+<span class="sd">    Optimization uses the Levenberg-Marquardt algorithm with an</span>
+<span class="sd">    analytical Jacobian.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    AbstractFitFun</span>
+<span class="sd">    KneeFitFun</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="n">label</span> <span class="o">=</span> <span class="s1">&#39;fixed&#39;</span>
@@ -619,28 +669,61 @@
 <a class="viewcode-back" href="../../../_autoexamples/pyrasa.utils.fit_funcs.FixedFitFun.html#pyrasa.utils.fit_funcs.FixedFitFun.func">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">func</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">Offset</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">Exponent</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>  <span class="c1"># noqa N803</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">        Specparams fixed fitting function.</span>
-<span class="sd">        Use this to model aperiodic activity without a spectral knee</span>
+<span class="sd">        Evaluate a fixed aperiodic model in log10 power space.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        x : np.ndarray</span>
+<span class="sd">            Frequencies at which to evaluate the model, in Hz.</span>
+<span class="sd">        Offset : float</span>
+<span class="sd">            Log10 power at 1 Hz.</span>
+<span class="sd">        Exponent : float</span>
+<span class="sd">            Power-law exponent controlling the spectral slope.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        np.ndarray</span>
+<span class="sd">            Predicted log10 power values at the specified frequencies.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="n">y_hat</span> <span class="o">=</span> <span class="n">Offset</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">x</span><span class="o">**</span><span class="n">Exponent</span><span class="p">)</span>
+        <span class="n">y_hat</span> <span class="o">=</span> <span class="n">Offset</span> <span class="o">-</span> <span class="n">Exponent</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="n">y_hat</span></div>
 
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle_scaling</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">df_params</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">scale_factor</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">scale_factor</span> <span class="o">!=</span> <span class="mf">1.0</span><span class="p">:</span>
+            <span class="n">df_params</span><span class="p">[</span><span class="s1">&#39;Offset&#39;</span><span class="p">]</span> <span class="o">-=</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">scale_factor</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">df_params</span>
+
+<div class="viewcode-block" id="FixedFitFun.jacobian">
+<a class="viewcode-back" href="../../../_autoexamples/pyrasa.utils.fit_funcs.FixedFitFun.html#pyrasa.utils.fit_funcs.FixedFitFun.jacobian">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">jacobian</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">offset</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">exponent</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Derivatives with respect to Offset and Exponent.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">x</span><span class="p">),</span>
+                <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">x</span><span class="p">),</span>
+            <span class="p">)</span>
+        <span class="p">)</span></div>
+
+
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">curve_kwargs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-        <span class="n">aperiodic_nolog</span> <span class="o">=</span> <span class="mi">10</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">aperiodic_spectrum</span>
-        <span class="n">off_guess</span> <span class="o">=</span> <span class="p">[</span><span class="n">aperiodic_nolog</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
-        <span class="n">exp_guess</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">aperiodic_nolog</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="n">aperiodic_nolog</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">freq</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">freq</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
-        <span class="p">]</span>
+        <span class="n">slope</span><span class="p">,</span> <span class="n">intercept</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">polyfit</span><span class="p">(</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">freq</span><span class="p">),</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">aperiodic_spectrum</span><span class="p">,</span>
+            <span class="n">deg</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+        <span class="p">)</span>  <span class="c1"># we could prob also do this instead of the subsequent curve_fit but we want to be consistent</span>
+
         <span class="k">return</span> <span class="p">{</span>
-            <span class="s1">&#39;maxfev&#39;</span><span class="p">:</span> <span class="mi">10_000</span><span class="p">,</span>
-            <span class="s1">&#39;ftol&#39;</span><span class="p">:</span> <span class="mf">1e-5</span><span class="p">,</span>
-            <span class="s1">&#39;xtol&#39;</span><span class="p">:</span> <span class="mf">1e-5</span><span class="p">,</span>
-            <span class="s1">&#39;gtol&#39;</span><span class="p">:</span> <span class="mf">1e-5</span><span class="p">,</span>
-            <span class="s1">&#39;p0&#39;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">off_guess</span> <span class="o">+</span> <span class="n">exp_guess</span><span class="p">),</span>
-            <span class="s1">&#39;bounds&#39;</span><span class="p">:</span> <span class="p">((</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">),</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">)),</span>
+            <span class="o">**</span><span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">curve_kwargs</span><span class="p">,</span>
+            <span class="s1">&#39;p0&#39;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">intercept</span><span class="p">,</span> <span class="o">-</span><span class="n">slope</span><span class="p">]),</span>
+            <span class="s1">&#39;method&#39;</span><span class="p">:</span> <span class="s1">&#39;lm&#39;</span><span class="p">,</span>
+            <span class="s1">&#39;jac&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">jacobian</span><span class="p">,</span>
+            <span class="s1">&#39;ftol&#39;</span><span class="p">:</span> <span class="mf">1e-8</span><span class="p">,</span>
+            <span class="s1">&#39;xtol&#39;</span><span class="p">:</span> <span class="mf">1e-8</span><span class="p">,</span>
+            <span class="s1">&#39;gtol&#39;</span><span class="p">:</span> <span class="mf">1e-8</span><span class="p">,</span>
         <span class="p">}</span></div>
 
 
@@ -649,30 +732,59 @@
 <a class="viewcode-back" href="../../../_autoexamples/pyrasa.utils.fit_funcs.KneeFitFun.html#pyrasa.utils.fit_funcs.KneeFitFun">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">KneeFitFun</span><span class="p">(</span><span class="n">AbstractFitFun</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">    A model for fitting aperiodic activity in power spectra with a spectral knee.</span>
+<span class="sd">    Fit an aperiodic power-law model with a spectral knee.</span>
 
-<span class="sd">    The `KneeFitFun` class extends `AbstractFitFun` to model aperiodic activity in power spectra</span>
-<span class="sd">    using a function that includes a spectral knee. This model is particularly useful for</span>
-<span class="sd">    cases where the aperiodic component of the spectrum has a break or knee, representing</span>
-<span class="sd">    a transition between two different spectral slopes.</span>
+<span class="sd">    This class extends `AbstractFitFun` to model aperiodic spectra with</span>
+<span class="sd">    a transition between two power-law regimes.</span>
+
+<span class="sd">    The model is defined as:</span>
+
+<span class="sd">        log10(P(f)) = Offset</span>
+<span class="sd">                    - Exponent_1 * log10(f)</span>
+<span class="sd">                    - log10(Knee + f**Exponent_2)</span>
+
+<span class="sd">    where P(f) is the aperiodic power at frequency f.</span>
+
+<span class="sd">    `Exponent_1` describes the low-frequency power-law exponent, while</span>
+<span class="sd">    the high-frequency exponent approaches the sum of `Exponent_1`</span>
+<span class="sd">    and `Exponent_2`.</span>
+
+<span class="sd">    The knee parameter determines the transition between these regimes.</span>
+<span class="sd">    The corresponding knee frequency is calculated as:</span>
+
+<span class="sd">        f_knee = Knee ** (1 / Exponent_2)</span>
+
+<span class="sd">    A characteristic timescale is additionally calculated as:</span>
+
+<span class="sd">        tau = 1 / (2 * pi * f_knee)</span>
+
+<span class="sd">    The model is fitted to log10-transformed power values using bounded</span>
+<span class="sd">    nonlinear least-squares optimization.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
 <span class="sd">    label : str</span>
-<span class="sd">        A label to identify this fitting model. Default is &#39;knee&#39;.</span>
+<span class="sd">        Model identifier, set to &#39;knee&#39;.</span>
 <span class="sd">    log10_aperiodic : bool</span>
-<span class="sd">        Indicates whether to log-transform the aperiodic spectrum. Default is True.</span>
+<span class="sd">        Whether to log10-transform the aperiodic power values.</span>
+<span class="sd">        Set to True.</span>
 
-<span class="sd">    Methods</span>
-<span class="sd">    -------</span>
-<span class="sd">    func(x: np.ndarray, Offset: float, Knee: float, Exponent_1: float, Exponent_2: float) -&gt; np.ndarray</span>
-<span class="sd">        Defines the model function for aperiodic activity with a spectral knee and pre-knee slope.</span>
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The knee parameter and both exponents</span>
+<span class="sd">    are constrained to nonnegative values.</span>
 
-<span class="sd">    add_infos_to_df(df_params: pd.DataFrame) -&gt; pd.DataFrame</span>
-<span class="sd">        Adds calculated knee frequency to the DataFrame of fit parameters.</span>
+<span class="sd">    Initial parameter estimates are selected from multiple candidate</span>
+<span class="sd">    knee locations and high-frequency exponent contributions.</span>
 
-<span class="sd">    curve_kwargs() -&gt; dict[str, Any]</span>
-<span class="sd">        Generates initial guess parameters and other keyword arguments for curve fitting.</span>
+<span class="sd">    The fitted parameters include the derived `Knee Frequency (Hz)`</span>
+<span class="sd">    and `tau` values. These quantities may be undefined or non-finite</span>
+<span class="sd">    for degenerate fits, particularly when `Exponent_2` approaches zero.</span>
+
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    AbstractFitFun</span>
+<span class="sd">    FixedFitFun</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="n">label</span> <span class="o">=</span> <span class="s1">&#39;knee&#39;</span>
@@ -689,43 +801,153 @@
         <span class="n">Exponent_2</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>  <span class="c1"># noqa N803</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">        Model aperiodic activity with a spectral knee and a pre-knee slope.</span>
-<span class="sd">        Use this to model aperiodic activity with a spectral knee</span>
+<span class="sd">        Evaluate the knee aperiodic model in log10 power space.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        x : np.ndarray</span>
+<span class="sd">            Frequencies at which to evaluate the model, in Hz.</span>
+<span class="sd">        Offset : float</span>
+<span class="sd">            Intercept parameter of the aperiodic model in log10 power space.</span>
+<span class="sd">        Knee : float</span>
+<span class="sd">            Nonnegative parameter controlling the spectral knee.</span>
+<span class="sd">        Exponent_1 : float</span>
+<span class="sd">            Low-frequency power-law exponent.</span>
+<span class="sd">        Exponent_2 : float</span>
+<span class="sd">            Additional exponent determining the change in spectral slope</span>
+<span class="sd">            above the knee.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        np.ndarray</span>
+<span class="sd">            Predicted log10 power values at the specified frequencies.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="n">y_hat</span> <span class="o">=</span> <span class="n">Offset</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">x</span><span class="o">**</span><span class="n">Exponent_1</span> <span class="o">*</span> <span class="p">(</span><span class="n">Knee</span> <span class="o">+</span> <span class="n">x</span><span class="o">**</span><span class="n">Exponent_2</span><span class="p">))</span>
+        <span class="c1"># y_hat = Offset - np.log10(x**Exponent_1 * (Knee + x**Exponent_2))</span>
+        <span class="c1"># equivalent yet more stable solution</span>
+        <span class="n">y_hat</span> <span class="o">=</span> <span class="n">Offset</span> <span class="o">-</span> <span class="n">Exponent_1</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">Knee</span> <span class="o">+</span> <span class="n">x</span><span class="o">**</span><span class="n">Exponent_2</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="n">y_hat</span></div>
 
 
-<div class="viewcode-block" id="KneeFitFun.add_infos_to_df">
-<a class="viewcode-back" href="../../../_autoexamples/pyrasa.utils.fit_funcs.KneeFitFun.html#pyrasa.utils.fit_funcs.KneeFitFun.add_infos_to_df">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle_scaling</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">df_params</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">scale_factor</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">scale_factor</span> <span class="o">!=</span> <span class="mf">1.0</span><span class="p">:</span>
+            <span class="n">df_params</span><span class="p">[</span><span class="s1">&#39;Offset&#39;</span><span class="p">]</span> <span class="o">-=</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">scale_factor</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">df_params</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">add_infos_to_df</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">df_params</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
-        <span class="n">df_params</span><span class="p">[</span><span class="s1">&#39;Knee Frequency (Hz)&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">df_params</span><span class="p">[</span><span class="s1">&#39;Knee&#39;</span><span class="p">]</span> <span class="o">**</span> <span class="p">(</span>
-            <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">df_params</span><span class="p">[</span><span class="s1">&#39;Exponent_1&#39;</span><span class="p">]</span> <span class="o">+</span> <span class="n">df_params</span><span class="p">[</span><span class="s1">&#39;Exponent_2&#39;</span><span class="p">])</span>
-        <span class="p">)</span>
+        <span class="n">df_params</span><span class="p">[</span><span class="s1">&#39;Knee Frequency (Hz)&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">df_params</span><span class="p">[</span><span class="s1">&#39;Knee&#39;</span><span class="p">]</span> <span class="o">**</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">df_params</span><span class="p">[</span><span class="s1">&#39;Exponent_2&#39;</span><span class="p">])</span>
         <span class="n">df_params</span><span class="p">[</span><span class="s1">&#39;tau&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">df_params</span><span class="p">[</span><span class="s1">&#39;Knee Frequency (Hz)&#39;</span><span class="p">])</span>
-        <span class="k">return</span> <span class="n">df_params</span></div>
+        <span class="k">return</span> <span class="n">df_params</span>
+
+<div class="viewcode-block" id="KneeFitFun.jacobian">
+<a class="viewcode-back" href="../../../_autoexamples/pyrasa.utils.fit_funcs.KneeFitFun.html#pyrasa.utils.fit_funcs.KneeFitFun.jacobian">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">jacobian</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">x</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+        <span class="n">offset</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">knee</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">exponent_1</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="n">exponent_2</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Derivatives in the same order as the model parameters.&quot;&quot;&quot;</span>
+        <span class="n">log_freq</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="n">power</span> <span class="o">=</span> <span class="n">x</span><span class="o">**</span><span class="n">exponent_2</span>
+        <span class="n">denominator</span> <span class="o">=</span> <span class="n">knee</span> <span class="o">+</span> <span class="n">power</span>
+
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">x</span><span class="p">),</span>
+                <span class="o">-</span><span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mf">10.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">denominator</span><span class="p">),</span>
+                <span class="o">-</span><span class="n">log_freq</span><span class="p">,</span>
+                <span class="o">-</span><span class="p">(</span><span class="n">power</span> <span class="o">/</span> <span class="n">denominator</span><span class="p">)</span> <span class="o">*</span> <span class="n">log_freq</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">)</span></div>
 
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">curve_kwargs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-        <span class="n">aperiodic_nolog</span> <span class="o">=</span> <span class="mi">10</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">aperiodic_spectrum</span>
-        <span class="n">off_guess</span> <span class="o">=</span> <span class="p">[</span><span class="n">aperiodic_nolog</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
-        <span class="n">exp_guess</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">aperiodic_nolog</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="n">aperiodic_nolog</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">freq</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">freq</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
-        <span class="p">]</span>
-        <span class="n">cumsum_psd</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">aperiodic_nolog</span><span class="p">)</span>
-        <span class="n">half_pw_freq</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">freq</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">cumsum_psd</span> <span class="o">-</span> <span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">cumsum_psd</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span><span class="o">.</span><span class="n">argmin</span><span class="p">()]</span>
-        <span class="c1"># make the knee guess the point where we have half the power in the spectrum seems plausible to me</span>
-        <span class="n">knee_guess</span> <span class="o">=</span> <span class="p">[</span><span class="n">half_pw_freq</span> <span class="o">**</span> <span class="p">(</span><span class="n">exp_guess</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">exp_guess</span><span class="p">[</span><span class="mi">0</span><span class="p">])]</span>
+        <span class="n">log_freq</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">freq</span><span class="p">)</span>
+        <span class="n">log_power</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">aperiodic_spectrum</span>
+
+        <span class="n">mean_freq</span> <span class="o">=</span> <span class="n">log_freq</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+        <span class="n">centered_freq</span> <span class="o">=</span> <span class="n">log_freq</span> <span class="o">-</span> <span class="n">mean_freq</span>
+        <span class="n">spread</span> <span class="o">=</span> <span class="n">centered_freq</span> <span class="o">@</span> <span class="n">centered_freq</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">spread</span><span class="p">)</span> <span class="ow">or</span> <span class="n">spread</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;Fitting requires finite positive, distinct frequencies.&#39;</span><span class="p">)</span>
+
+        <span class="c1"># Candidate crossover locations, expressed in log10 Hz.</span>
+        <span class="n">log_knee_freqs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">log_freq</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">log_freq</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="mi">13</span><span class="p">)</span>
+
+        <span class="c1"># Starting candidates only, not bounds on the final fit.</span>
+        <span class="n">exponent_candidates</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">)</span>
+
+        <span class="n">best_error</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
+        <span class="n">p0</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="n">min_log</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">tiny</span><span class="p">)</span>
+        <span class="n">max_log</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">exponent_2</span> <span class="ow">in</span> <span class="n">exponent_candidates</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">log_knee_freq</span> <span class="ow">in</span> <span class="n">log_knee_freqs</span><span class="p">:</span>
+                <span class="c1"># Knee = crossover_frequency ** Exponent_2</span>
+                <span class="n">log_knee</span> <span class="o">=</span> <span class="n">exponent_2</span> <span class="o">*</span> <span class="n">log_knee_freq</span>
+
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">min_log</span> <span class="o">&lt;</span> <span class="n">log_knee</span> <span class="o">&lt;</span> <span class="n">max_log</span><span class="p">:</span>
+                    <span class="k">continue</span>
+
+                <span class="c1"># log10(Knee + f**Exponent_2), evaluated stably.</span>
+                <span class="n">log_denominator</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">logaddexp</span><span class="p">(</span>
+                    <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mf">10.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">log_knee</span><span class="p">,</span>
+                    <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mf">10.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">exponent_2</span> <span class="o">*</span> <span class="n">log_freq</span><span class="p">,</span>
+                <span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mf">10.0</span><span class="p">)</span>
+
+                <span class="n">adjusted_power</span> <span class="o">=</span> <span class="n">log_power</span> <span class="o">+</span> <span class="n">log_denominator</span>
+                <span class="n">mean_power</span> <span class="o">=</span> <span class="n">adjusted_power</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+
+                <span class="c1"># Conditional least-squares estimate, with Exponent_1 &gt;= 0.</span>
+                <span class="n">exponent_1</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span>
+                    <span class="mf">0.0</span><span class="p">,</span>
+                    <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span>
+                        <span class="n">centered_freq</span><span class="p">,</span>
+                        <span class="n">adjusted_power</span> <span class="o">-</span> <span class="n">mean_power</span><span class="p">,</span>
+                    <span class="p">)</span>
+                    <span class="o">/</span> <span class="n">spread</span><span class="p">,</span>
+                <span class="p">)</span>
+
+                <span class="n">offset</span> <span class="o">=</span> <span class="n">mean_power</span> <span class="o">+</span> <span class="n">exponent_1</span> <span class="o">*</span> <span class="n">mean_freq</span>
+
+                <span class="n">residual</span> <span class="o">=</span> <span class="n">mean_power</span> <span class="o">-</span> <span class="n">exponent_1</span> <span class="o">*</span> <span class="n">centered_freq</span> <span class="o">-</span> <span class="n">adjusted_power</span>
+                <span class="n">error</span> <span class="o">=</span> <span class="n">residual</span> <span class="o">@</span> <span class="n">residual</span>
+
+                <span class="k">if</span> <span class="n">error</span> <span class="o">&lt;</span> <span class="n">best_error</span><span class="p">:</span>
+                    <span class="n">best_error</span> <span class="o">=</span> <span class="n">error</span>
+                    <span class="n">p0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
+                        <span class="p">[</span>
+                            <span class="n">offset</span><span class="p">,</span>
+                            <span class="mf">10.0</span><span class="o">**</span><span class="n">log_knee</span><span class="p">,</span>
+                            <span class="n">exponent_1</span><span class="p">,</span>
+                            <span class="n">exponent_2</span><span class="p">,</span>
+                        <span class="p">]</span>
+                    <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">p0</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">&#39;No finite initial guess found.&#39;</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="p">{</span>
-            <span class="s1">&#39;maxfev&#39;</span><span class="p">:</span> <span class="mi">10_000</span><span class="p">,</span>
-            <span class="s1">&#39;ftol&#39;</span><span class="p">:</span> <span class="mf">1e-5</span><span class="p">,</span>
-            <span class="s1">&#39;xtol&#39;</span><span class="p">:</span> <span class="mf">1e-5</span><span class="p">,</span>
-            <span class="s1">&#39;gtol&#39;</span><span class="p">:</span> <span class="mf">1e-5</span><span class="p">,</span>
-            <span class="s1">&#39;p0&#39;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">off_guess</span> <span class="o">+</span> <span class="n">knee_guess</span> <span class="o">+</span> <span class="n">exp_guess</span> <span class="o">+</span> <span class="n">exp_guess</span><span class="p">),</span>
-            <span class="s1">&#39;bounds&#39;</span><span class="p">:</span> <span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">)),</span>
+            <span class="o">**</span><span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">curve_kwargs</span><span class="p">,</span>
+            <span class="s1">&#39;p0&#39;</span><span class="p">:</span> <span class="n">p0</span><span class="p">,</span>
+            <span class="s1">&#39;bounds&#39;</span><span class="p">:</span> <span class="p">(</span>
+                <span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span>
+                <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">),</span>
+            <span class="p">),</span>
+            <span class="s1">&#39;method&#39;</span><span class="p">:</span> <span class="s1">&#39;trf&#39;</span><span class="p">,</span>
+            <span class="s1">&#39;jac&#39;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">jacobian</span><span class="p">,</span>
+            <span class="s1">&#39;x_scale&#39;</span><span class="p">:</span> <span class="s1">&#39;jac&#39;</span><span class="p">,</span>
+            <span class="s1">&#39;ftol&#39;</span><span class="p">:</span> <span class="mf">1e-8</span><span class="p">,</span>
+            <span class="s1">&#39;xtol&#39;</span><span class="p">:</span> <span class="mf">1e-8</span><span class="p">,</span>
+            <span class="s1">&#39;gtol&#39;</span><span class="p">:</span> <span class="mf">1e-8</span><span class="p">,</span>
         <span class="p">}</span></div>
 
 </pre></div>
